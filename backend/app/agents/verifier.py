@@ -11,6 +11,7 @@ Three kinds of checks:
 
 Outcome: passed | warning (usable, but flagged) | failed (not trusted).
 """
+import re
 from datetime import date
 
 from sqlalchemy import func, select
@@ -19,7 +20,7 @@ from sqlalchemy.orm import Session
 from app import clock
 from app.agents.invariants import RULES, violations
 from app.agents.types import SpecialistResult, StepContext
-from app.citations import EvidenceRef, grounded, normalise
+from app.citations import EvidenceRef, check_quote, normalise
 from app.models import (
     DeliveryRecord, EmailMessage, ProjectDocument, PurchaseOrder, Quotation, ScheduleActivity, SpecialistConflict,
     Submittal, Vendor,
@@ -43,6 +44,29 @@ def _evidence_exists(db: Session, project_id: str, e: dict) -> bool:
     return row is not None and getattr(row, "project_id", project_id) == project_id
 
 
+_STOPWORDS = frozenset(
+    "the and for are with that this shall from not all any per but was were has have its may can will into than then "
+    "such each which there their of to in on at by as an or be is it a".split())
+
+
+def _substantive(quote: str) -> bool:
+    """A quote must say something: a number, or at least two real words. 'of the' or 'Main' proves nothing."""
+    tokens = re.findall(r"[a-z0-9]+", normalise(quote))
+    return any(t.isdigit() or any(c.isdigit() for c in t) for t in tokens) or \
+        sum(1 for t in tokens if t not in _STOPWORDS and len(t) >= 2) >= 2
+
+
+def _whole_words_in(text: str, quote: str) -> bool:
+    """The quote sits in `text` on token edges ('busbar 40' is not in 'busbar 4000'). Uses the same strict matcher the
+    readers cite with (app/citations.check_quote): table bars, markdown, ligatures and line-end hyphens are ignored."""
+    return check_quote(text, 1, quote).ok
+
+
+def _real_passage(text: str, page: int | None, quote: str) -> bool:
+    """check_quote is strict on token edges and accepts a quote that spans two adjacent pages (a 'joined' quote)."""
+    return page is not None and check_quote(text, page, quote).ok and _substantive(quote)
+
+
 def _quote_supported(db: Session, project_id: str, e: dict) -> bool:
     """Re-read the source and look for the quoted words (independent of whoever produced the evidence)."""
     if e["type"] == "document":
@@ -51,10 +75,10 @@ def _quote_supported(db: Session, project_id: str, e: dict) -> bool:
         except ValueError:
             return False  # a document citation without page + quote is not a citation
         d = db.get(ProjectDocument, e["id"])
-        return d is not None and d.project_id == project_id and grounded(d.content_text, e["page"], e["quote"])
+        return d is not None and d.project_id == project_id and _real_passage(d.content_text, e["page"], e["quote"])
     if e["type"] == "email":
         m = db.get(EmailMessage, e["id"])
-        return m is not None and normalise(e["quote"]) in normalise(m.body)
+        return m is not None and _substantive(e["quote"]) and _whole_words_in(m.body, e["quote"])
     return True  # other record types carry no quote to check
 
 
@@ -104,6 +128,12 @@ def verify(ctx: StepContext, skill: str, r: SpecialistResult) -> dict:
           f"All {len(quoted)} quoted passage(s) found in their sources" if not ungrounded else
           f"{len(ungrounded)} citation(s) not supported by the source: "
           + "; ".join(f"{e['label']} (p.{e.get('page', '?')})" for e in ungrounded[:5]))
+    if skill == "final_report":  # 1c. Claim check: dates, ids, amounts and numbers of every report line (claims.py)
+        gone = r.data.get("unverified_claims") or []
+        check("Report claims are backed by their evidence", not gone,
+              f"{r.data.get('claims_checked', 0)} line(s) with dates, ids, amounts or numbers were checked, all found"
+              if not gone else f"{len(gone)} report line(s) were not shown because they could not be verified: "
+              + "; ".join(f"{g['where']} ({g['reasons'][0]})" for g in gone[:2]), "warning")
     check("Findings are backed by evidence", not r.findings or bool(r.evidence) or skill in (
         "recovery_plan", "draft_vendor_emails", "track_vendor_replies", "send_approved_emails",
         "update_project_records"),
@@ -169,6 +199,19 @@ def verify(ctx: StepContext, skill: str, r: SpecialistResult) -> dict:
               f"Disputed but not recorded: {', '.join(unrecorded)}")
         check("Disputed results are handed to a person", not disputed or r.data.get("needs_human") is True,
               "A person is asked" if disputed else "Nothing disputed")
+
+    # 4. Every disagreement between sources is on record, with at least two cited sides
+    sc = r.data.get("source_conflicts") or []
+    if sc:
+        rows = {c.id: c for c in db.scalars(select(SpecialistConflict).where(SpecialistConflict.id.in_(
+            [s["conflict_id"] for s in sc])))}
+        thin = [s["conflict_id"] for s in sc if s["conflict_id"] not in rows
+                or len([cl for cl in rows[s["conflict_id"]].claims if cl.get("source")]) < 2]
+        check("Source disagreements are recorded with both sources", not thin,
+              f"{len(sc)} disagreement(s) on record, each citing its sources" if not thin else
+              f"Not recorded with two cited sources: {', '.join(thin)}")
+        check("Source disagreements are handed to a person", r.data.get("needs_human") is True,
+              "A person is asked")
 
     errors = [c for c in checks if not c["passed"] and c["severity"] == "error"]
     warnings = [c for c in checks if not c["passed"] and c["severity"] == "warning"]

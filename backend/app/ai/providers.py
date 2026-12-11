@@ -11,7 +11,9 @@ Security:
 Reliability: if no key is configured, or a call fails, callers fall back to the
 deterministic demo logic - and record that they did.
 """
+import functools
 import json
+import threading
 import time
 from collections import Counter
 import logging
@@ -22,6 +24,8 @@ from dataclasses import dataclass, field
 import httpx
 from sqlalchemy.orm import Session
 
+from app.ai import cache as answer_cache
+from app.ai import pricing
 from app.config import get_settings
 
 log = logging.getLogger("amber.ai")
@@ -31,6 +35,14 @@ RETRIES, RETRY_WAIT = 2, 2.0  # retry "busy" answers twice, waiting 2 s then 4 s
 
 class ProviderError(RuntimeError):
     """The model call failed - message is safe to show (never contains the key)."""
+
+
+class NoRecordedAnswer(ProviderError):
+    """Replay-only mode (LLM_REPLAY_ONLY=true) and this exact request has no recorded answer."""
+
+
+class SpendCapReached(ProviderError):
+    """LLM_SPEND_CAP_USD is reached (or cannot be checked), so no further model call is made."""
 
 
 # ---------------------------------------------------------------- usage meter (cost and time are MEASURED)
@@ -62,6 +74,11 @@ class UsageMeter:
         self.calls = self.tokens_in = self.tokens_out = 0
         self.seconds = 0.0
         self.models: Counter = Counter()  # calls per model that really answered
+        self.cost_usd = 0.0  # money spent on calls whose model has a price on file
+        self.cost_unknown_calls = 0  # real calls with no price on file: their cost is UNKNOWN, not zero
+        self.cache_hits = self.cache_misses = 0  # answers replayed from the cache / requests that needed the network
+        self.refused = 0  # calls not made: spend cap reached or no recorded answer in replay-only mode
+        self._tl = threading.local()  # per-thread scope (see `scope`): what ONE caller's own calls cost
 
     def record(self, name: str, model: str, data: dict, seconds: float = 0.0) -> None:
         tin, tout = usage_from(name, data)
@@ -73,11 +90,68 @@ class UsageMeter:
             # the model that REALLY answered (an alias like "...-latest" resolves to a dated version)
             served = data.get("modelVersion") or data.get("model") if isinstance(data, dict) else None
             self.models[f"{name}:{served or model}"] += 1
+            cost = pricing.cost_usd(name, str(served or model), tin, tout)
+            if cost is None:
+                self.cost_unknown_calls += 1
+            else:
+                self.cost_usd += cost
+        sc = getattr(self._tl, "scope", None)
+        if sc is not None:
+            sc["calls"] += 1
+            sc["tokens_in"] += tin
+            sc["tokens_out"] += tout
+            if cost is None:
+                sc["cost_unknown_calls"] += 1
+            else:
+                sc["cost_usd"] += cost
+
+    def note_cache(self, hit: bool) -> None:
+        with self._lock:
+            if hit:
+                self.cache_hits += 1
+            else:
+                self.cache_misses += 1
+        sc = getattr(self._tl, "scope", None)
+        if sc is not None:
+            sc["cache_hits" if hit else "cache_misses"] += 1
+
+    def scope(self):
+        """`with meter.scope() as s:` counts only the calls made by THIS thread inside the block (other threads'
+        calls, which the process-wide totals include, are not in it)."""
+        import contextlib
+
+        @contextlib.contextmanager
+        def _scope():
+            s = {"calls": 0, "tokens_in": 0, "tokens_out": 0, "cost_usd": 0.0, "cost_unknown_calls": 0,
+                 "cache_hits": 0, "cache_misses": 0}
+            prev = getattr(self._tl, "scope", None)
+            self._tl.scope = s
+            try:
+                yield s
+            finally:
+                self._tl.scope = prev
+        return _scope()
+
+    def note_refused(self) -> None:
+        with self._lock:
+            self.refused += 1
+
+    def reset_spend(self) -> None:
+        """Start a new run: the spend cap counts from here. Totals of calls and tokens are kept."""
+        with self._lock:
+            self.cost_usd = 0.0
+            self.cost_unknown_calls = 0
+
+    def spent(self) -> float:
+        with self._lock:
+            return self.cost_usd
 
     def snapshot(self) -> dict:
         with self._lock:
             return {"calls": self.calls, "tokens_in": self.tokens_in, "tokens_out": self.tokens_out,
-                    "seconds": round(self.seconds, 3), "models": dict(self.models)}
+                    "seconds": round(self.seconds, 3), "models": dict(self.models),
+                    "cost_usd": round(self.cost_usd, 6), "cost_unknown_calls": self.cost_unknown_calls,
+                    "cache_hits": self.cache_hits, "cache_misses": self.cache_misses, "refused": self.refused}
 
 
 meter = UsageMeter()
@@ -203,9 +277,35 @@ def _args(raw: object) -> dict:
     return data if isinstance(data, dict) else {}
 
 
+_last = threading.local()  # the cache key of the request this thread last sent (to drop it if the answer is bad)
+
+
+def _evict_bad_answers(fn):
+    """If a call ends in a ProviderError (unparseable or blocked answer), forget the cached answer it used, so the
+    same bad answer is not replayed and a retry can ask again."""
+    @functools.wraps(fn)
+    def wrapper(self, *a, **kw):
+        _last.key = None
+        try:
+            return fn(self, *a, **kw)
+        except ProviderError:
+            key = getattr(_last, "key", None)
+            if key:
+                answer_cache.evict(key)
+            raise
+    return wrapper
+
+
 class LLMProvider(ABC):
     name: str = "base"
     is_deterministic: bool = False
+
+    def __init_subclass__(cls, **kw) -> None:
+        super().__init_subclass__(**kw)
+        if "complete_with_tools" in cls.__dict__:
+            cls.complete_with_tools = _evict_bad_answers(cls.__dict__["complete_with_tools"])
+        if "complete_json" in cls.__dict__:
+            cls.complete_json = _evict_bad_answers(cls.__dict__["complete_json"])
 
     def __init__(self, model: str = "") -> None:
         self.model = model
@@ -218,6 +318,7 @@ class LLMProvider(ABC):
     def _complete(self, system: str, prompt: str) -> str:
         """Return the model's raw text answer."""
 
+    @_evict_bad_answers
     def complete_json(self, system: str, prompt: str) -> dict:
         text = self._complete(system + "\nRespond with a single JSON object only. No markdown.", prompt)
         return parse_json(text)
@@ -227,6 +328,48 @@ class LLMProvider(ABC):
         raise ProviderError(f"{self.name} cannot call tools")
 
     def _post(self, url: str, headers: dict, body: dict) -> dict:
+        """Every real request goes through here: answer cache, replay-only mode, spend cap, then the network."""
+        settings = get_settings()
+        key = answer_cache.cache_key(self.name, self.model, body) if (settings.llm_cache or settings.llm_replay_only) else None
+        _last.key = key
+        if key:
+            hit = answer_cache.load(key)
+            if hit is not None:
+                meter.note_cache(True)
+                return hit
+        if settings.llm_replay_only:
+            meter.note_refused()
+            raise NoRecordedAnswer(f"no recorded answer for this request ({self.name}:{self.model or 'default'}); "
+                                   "replay-only mode (LLM_REPLAY_ONLY) never calls the network")
+        self._check_spend_cap(body, settings.llm_spend_cap_usd)
+        meter.note_cache(False)
+        data = self._send(url, headers, body)
+        if settings.llm_cache and key and isinstance(data, dict):
+            answer_cache.store(key, self.name, self.model, data)
+        return data
+
+    def _check_spend_cap(self, body: dict, cap: float) -> None:
+        """Refuse BEFORE the call when it could take the run past LLM_SPEND_CAP_USD. An unpriced model cannot be
+        capped, so with a cap set it is refused rather than counted as free."""
+        if not cap or cap <= 0:
+            return
+        spent = meter.spent()
+        if spent >= cap:
+            meter.note_refused()
+            raise SpendCapReached(f"spend cap reached (${spent:.4f} of ${cap:.2f}, LLM_SPEND_CAP_USD); no further model calls")
+        entry = pricing.price_entry(self.name, self.model)
+        if entry is None:
+            meter.note_refused()
+            raise SpendCapReached(f"{self.name}:{self.model} has no price on file (eval/prices.json), so the spend cap "
+                                  f"of ${cap:.2f} cannot be enforced; call refused")
+        est_tokens_in = len(json.dumps(body, default=str)) / 3.5  # a cautious count of what this request will cost
+        projected = spent + est_tokens_in / 1e6 * float(entry["input"])
+        if projected > cap:
+            meter.note_refused()
+            raise SpendCapReached(f"this request alone (about {int(est_tokens_in)} input tokens) would pass the spend "
+                                  f"cap of ${cap:.2f} (spent ${spent:.4f}); call refused")
+
+    def _send(self, url: str, headers: dict, body: dict) -> dict:
         # 429 = "slow down", 503 = "busy right now": both are usually temporary,
         # so wait a moment and try again before giving up (then Amber uses its rules).
         started = time.monotonic()
@@ -379,6 +522,8 @@ def get_provider(db: Session | None = None) -> tuple[LLMProvider, str | None]:
     if name in (None, "", "demo"):
         return DemoProvider("rules"), None
     key = {"gemini": env.gemini_api_key, "openai": env.openai_api_key, "anthropic": env.anthropic_api_key}.get(name, "")
+    if not key and env.llm_replay_only and name in ADAPTERS:
+        return ADAPTERS[name](model, ""), None  # replay reads recorded answers only: no key is needed or used
     if not key:
         return DemoProvider("rules"), f"{name} is selected but no API key is set in backend/.env - using demo logic."
     return ADAPTERS[name](model, key), None

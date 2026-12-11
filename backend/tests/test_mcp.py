@@ -23,6 +23,19 @@ EXPECTED_TOOLS = {"list_projects", "submit_job", "get_job_status", "list_pending
                   "estimate_lead_time", "estimate_lead_time_from_history", "list_questions", "answer_question"}
 
 
+APPROVER_TOKEN = "test-approver-token"
+
+
+@pytest.fixture(autouse=True)
+def approver_token(monkeypatch):
+    """W2: MCP clients may only decide approvals with the server's approver token. These tests play the
+    PERSON's token holder, so the server is configured with one (the refusal cases are in test_w2_approvals.py)."""
+    from app.config import get_settings
+
+    monkeypatch.setattr(get_settings(), "amber_approver_token", APPROVER_TOKEN)
+    monkeypatch.setattr(get_settings(), "amber_approver", "Alex Morgan (approver)")
+
+
 @pytest.fixture
 def connect(client):  # `client` resets the demo data before each test
     """`async with connect() as mcp:` - opened INSIDE the test, because the MCP client runs a background
@@ -34,6 +47,8 @@ def connect(client):  # `client` resets the demo data before each test
 
 async def call(session, tool: str, **args) -> dict:
     """Call a tool; return the envelope, or {"_error": text} if the tool reported an error."""
+    if tool == "decide_approval":
+        args.setdefault("approver_token", APPROVER_TOKEN)
     r = await session.call_tool(tool, args)
     text = " ".join(c.text for c in r.content if getattr(c, "text", None))
     if r.isError:
@@ -127,8 +142,9 @@ async def test_t1_02_03_07_full_job_through_mcp_uses_one_envelope(connect, clien
         out = await use("answer_question", question_id=q["id"], answer="Go on.", proceed=True)
         assert out["result"]["job_resumed"] is True
         assert set(seen) == EXPECTED_TOOLS, f"not exercised: {EXPECTED_TOOLS - set(seen)}"
-        assert all(e["decided_by"] == "mcp-client" for e in
-                   client.get(f"/api/approvals?status=approved").json() if e["job_id"] == jid)
+        decided = [e for e in client.get(f"/api/approvals?status=approved").json() if e["job_id"] == jid]
+        assert decided and all(e["decided_by"] == "Alex Morgan (approver)" and e["decided_via"] == "mcp"
+                               for e in decided)  # the server's named approver, not the client's claim
 
 
 # ---------------------------------------------------------------- T1-04 / T1-05 approval rules

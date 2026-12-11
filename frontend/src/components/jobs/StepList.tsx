@@ -1,8 +1,9 @@
 import { AlertTriangle, CheckCircle2, FileSearch, HelpCircle, Lightbulb, ShieldAlert, XCircle } from "lucide-react";
-import type { Evidence, JobStep } from "../../api/types";
+import type { ComparisonRow, Evidence, JobStep } from "../../api/types";
 import { formatTime } from "../../lib/format";
 import { Badge, StatusBadge } from "../ui/Badge";
 import { Disclosure } from "./Disclosure";
+import { SourceChips, evidenceFor } from "./SourceChip";
 import { StepIcon } from "./StepIcon";
 
 /** Evidence: a cited passage (page + exact quote) is shown as a quote block; other records as chips. */
@@ -42,6 +43,35 @@ export function EvidenceList({ items }: { items: Evidence[] }) {
   );
 }
 
+/** The supplier comparison: one row per bid, each with chips for the quotes its figures came from. */
+function ComparisonTable({ rows, evidence }: { rows?: ComparisonRow[]; evidence: Evidence[] }) {
+  if (!rows?.length) return null;
+  return (
+    <div>
+      <p className="mb-1 text-xs font-semibold text-ink">Comparison</p>
+      <ul className="divide-y divide-line rounded-md border border-line">
+        {rows.map((c, i) => {
+          // the label is built the way the procurement specialist builds it: "{vendor} ({reference})"
+          const who = `${c.vendor ?? "Bid"} (${c.reference ?? ""})`;
+          const mine = evidence.filter((e) => (c.document_id && e.id === c.document_id) || (c.id && e.id === c.id) ||
+            (e.label ?? "").startsWith(`${who}:`));
+          return (
+            <li key={i} className="px-3 py-2 text-xs">
+              <span className="font-medium text-ink">{who}</span>
+              <span className="block text-muted">
+                {typeof c.amount === "number" ? `${c.currency ?? ""} ${c.amount.toLocaleString()}`.trim() : "price not stated"}
+                {typeof c.lead_time_weeks === "number" && ` · ${c.lead_time_weeks} weeks`}
+                {` · ${c.compliant ? "meets the specification" : `${c.fails ?? 0} not met, ${c.unknowns ?? 0} unknown`}`}
+              </span>
+              <SourceChips items={mine} />
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
 function Section({ icon: Icon, title, tone, items }: {
   icon: typeof Lightbulb; title: string; tone: string; items?: string[];
 }) {
@@ -70,11 +100,13 @@ function StepDetails({ step }: { step: JobStep }) {
               <li key={i} className="px-3 py-2 text-xs">
                 <span className="font-medium text-ink">{f.label}</span>
                 <span className="block text-muted">{f.detail}</span>
+                <SourceChips items={evidenceFor(f, step.evidence)} />
               </li>
             ))}
           </ul>
         </div>
       )}
+      <ComparisonTable rows={r.data?.comparison} evidence={step.evidence} />
       <Section icon={ShieldAlert} title="Conflicting evidence" tone="text-err" items={r.conflicts} />
       <Section icon={Lightbulb} title="Recommendations" tone="text-accent" items={r.recommendations} />
       <Section icon={HelpCircle} title="Missing information (not assumed)" tone="text-wait" items={r.missing_information} />

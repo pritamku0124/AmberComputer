@@ -7,6 +7,8 @@ import { Link, useNavigate } from "react-router-dom";
 import { api } from "../api/client";
 import type { Alert } from "../api/types";
 import { Badge, StatusBadge } from "../components/ui/Badge";
+import { DemoPathCard } from "../components/jobs/DemoPathCard";
+import { DailyCard } from "../components/projects/DailyCard";
 import { JobComposer } from "../components/jobs/JobComposer";
 import { Button, buttonClass } from "../components/ui/Button";
 import { Card, CardHeader } from "../components/ui/Card";
@@ -65,7 +67,11 @@ export default function DashboardPage() {
         </Link>
       </section>
 
+      <DemoPathCard />
+
       {error && <ErrorState message={error} onRetry={reload} />}
+
+      <DailyCard projectId={project.id} />
 
       {/* Summary cards */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">

@@ -1,6 +1,6 @@
 // F-01: the API client - one place for every backend call. Run: npm test
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { api, ApiError } from "./client";
+import { api, ApiError, approverToken } from "./client";
 
 function reply(status: number, body: unknown) {
   return Promise.resolve(new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } }));
@@ -47,5 +47,21 @@ describe("api client", () => {
     const err = await api.health().catch((e) => e);
     expect(err.status).toBe(0);
     expect(err.message).toMatch(/not reachable/);
+  });
+  it("sends the approver token with a decision once one is entered, and reads the 401 reason", async () => {
+    const mem = new Map<string, string>();
+    vi.stubGlobal("sessionStorage", { getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => mem.set(k, v),
+      removeItem: (k: string) => mem.delete(k) });
+    const fetchMock = vi.fn(() => Promise.resolve(new Response(JSON.stringify({ detail: "Enter the approver token to approve or reject." }),
+      { status: 401, headers: { "Content-Type": "application/json", "X-Approver-Error": "approver_token_required" } })));
+    vi.stubGlobal("fetch", fetchMock);
+    const err = await api.decide("apr_1", { decision: "reject" }).catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(ApiError);
+    expect((err as ApiError).status).toBe(401);
+    expect((err as ApiError).code).toBe("approver_token_required");
+    approverToken.set("s3cret");
+    await api.decide("apr_1", { decision: "reject" }).catch(() => undefined);
+    const [, init] = fetchMock.mock.calls[1] as unknown as [string, RequestInit];
+    expect(init.headers).toEqual({ "Content-Type": "application/json", "X-Approver-Token": "s3cret" });
   });
 });

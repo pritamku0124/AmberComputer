@@ -27,6 +27,11 @@ SKILLS: dict[str, Skill] = {s.key: s for s in [
           "Read each file you attached, extract its key content and any measurable requirements.",
           "document", 3, "Understand the attached files",
           "Document Intelligence reads PDFs, Word, Excel and text files.", ("read_document", "extract_spec_requirements")),
+    Skill("locate_document", "Find the document you named",
+          "You named a quotation without attaching it. Amber looks for it among the project documents: if several "
+          "could be the one, it asks one question listing them; if none is, it says so plainly.",
+          "analyst", 4, "Find the document you named in the project",
+          "The Analyst Agent looks across the project's records and documents.", ("search_documents",)),
     Skill("search_project_records", "Search project records",
           "Search documents and records related to the request and summarise what is available.",
           "document", 5, "Find relevant project information",
@@ -50,6 +55,28 @@ SKILLS: dict[str, Skill] = {s.key: s for s in [
           "procurement", 30, "Identify delayed deliveries",
           "The Procurement Agent owns purchase orders and delivery records.",
           ("read_purchase_orders", "read_delivery_records")),
+    Skill("meeting_actions", "Read the meeting action items",
+          "Read the action items in the meeting minutes or action log: owner, action, due date, and whether each is "
+          "done, due today, overdue or in the future.",
+          "schedule", 22, "List the meeting action items and their status",
+          "Schedule Intelligence reads dates and tracks what is due.", ("read_meeting_actions",)),
+    Skill("check_late_items", "Check late items against the vendor mailbox",
+          "List the late submittals and delayed deliveries that meet the threshold you gave (read exactly: 'more than' "
+          "is not 'at least'), with each vendor, days late, any reminder sent and any reply.",
+          "communication", 28, "Identify late items and where each vendor stands",
+          "The Communication Agent knows the mailbox: who was chased and who answered.",
+          ("get_vendors", "search_emails")),
+    Skill("check_record_coverage", "Check which records have no related record",
+          "Answer 'which A has no B' (for example purchase orders with no delivery record) by counting the records, "
+          "and say how many others do have one.",
+          "analyst", 29, "Find records with no related record",
+          "The Analyst Agent counts records across tables.", ("query_records",)),
+    Skill("triage_inbound_emails", "Triage inbound vendor emails",
+          "Read each recent inbound email: firm date, vague or conditional, partial promise, unrelated or suspicious. "
+          "Firm dates become proposed record updates for your approval; suspicious emails are flagged and never "
+          "acted on.",
+          "communication", 48, "Read the vendor inbox safely",
+          "The Communication Agent reads vendor mail and checks who really sent it.", ("search_emails",)),
     Skill("compare_quotations", "Compare supplier quotations",
           "Check every quotation against each specification requirement, the budget and the delivery need.",
           "procurement", 40, "Compare supplier offers against requirements",
@@ -77,6 +104,16 @@ SKILLS: dict[str, Skill] = {s.key: s for s in [
           "analyst", 65, "Answer the question from project records",
           "The Analyst Agent can answer new kinds of questions by querying records itself.",
           ("query_records", "get_today", "days_between")),
+    Skill("link_late_items", "Tie late items to the activities they hold up",
+          "Link each late submittal and late delivery to the schedule activities it feeds, with the gap, the float "
+          "and whether it is on the critical path, ranked by impact.",
+          "schedule", 62, "Rank late items by the activities they hold up",
+          "Schedule Intelligence knows which activities depend on which items.", ("link_late_items",)),
+    Skill("project_briefing", "Brief me on what needs attention",
+          "A short briefing, decisions first: approvals waiting, suspicious emails, deadlines, late items and the "
+          "deliveries threatening work.",
+          "schedule", 66, "Brief the project manager on what needs attention",
+          "Schedule Intelligence has the dates and the dependencies.", ("project_briefing",)),
     Skill("assess_risks", "Assess project risks",
           "Combine all findings into a ranked risk register.",
           "risk", 70, "Rank the resulting project risks",

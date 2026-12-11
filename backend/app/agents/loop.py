@@ -26,11 +26,12 @@ from sqlalchemy import select
 
 from app.models.common import utcnow
 from app import clock
+from app import general_skills
 from app.agents.types import SpecialistResult, StepContext
 from app.ai.providers import LLMProvider, ToolCall
 from app.citations import cite_document
 from app.models import AgentTurn, ApprovalRequest
-from app.services.approvals import request_approval
+from app.services.approvals import latest_revision, request_approval, void_for_changed_payload, void_reason
 from app.services.journal import add_event, log_activity
 from app.services.notify import notify
 from app.safety import INJECTION
@@ -292,12 +293,23 @@ def _waiting(approval: ApprovalRequest) -> SpecialistResult:
 
 def _resolve_approval(ctx: StepContext, turn: AgentTurn) -> SpecialistResult | None:
     """The loop paused for a decision. Pending -> keep waiting. Decided -> record the outcome and go on."""
-    a = ctx.db.scalar(select(ApprovalRequest).where(ApprovalRequest.idempotency_key == turn.approval_key))
+    a = latest_revision(ctx.db, turn.approval_key or "")  # the request, or the one that replaced a voided one
+    if a is not None and a.status == "approved" and (
+            why := void_reason(a, {"tool": turn.tool_name, "args": turn.args})):
+        # what the analyst is about to run is not what the person approved: void it and ask again with
+        # the real arguments, instead of running it or failing the step
+        proposal = void_for_changed_payload(ctx.db, a, why, payload=dict(turn.args))
+        proposal["proposed_changes"] = {**(a.proposed_changes or {}), "tool": turn.tool_name, "args": dict(turn.args)}
+        a, _ = request_approval(ctx.db, ctx.job, ctx.step, proposal)
     if a is None or a.status == "pending":
         return _waiting(a) if a else SpecialistResult(status="failed", summary="The approval request is missing.")
     if a.status == "rejected":
         turn.observation = {"approved": False, "message": "The person REJECTED this action. Do not ask again; "
                                                           "finish with what you know."}
+        return None
+    if a.status not in ("approved", "executed"):  # superseded, failed or anything else: no one approved THIS action
+        turn.observation = {"approved": False, "message": f"The approval is {a.status}, not approved, so nothing was "
+                                                          "run. Do not retry; finish with what you know."}
         return None
     try:  # approved: the backend performs it once, protected by the approval's idempotency key
         out = ctx.tools.run(turn.tool_name, idempotency_key=a.idempotency_key, **turn.args)
@@ -306,6 +318,12 @@ def _resolve_approval(ctx: StepContext, turn: AgentTurn) -> SpecialistResult | N
         if a.status != "executed":
             a.status, a.executed_at = "executed", utcnow()
     except ToolError as e:
+        if a.status == "superseded":  # the last check voided it and asked a person again: wait for that decision
+            fresh = latest_revision(ctx.db, turn.approval_key or "")
+            if fresh is not None and fresh.status == "pending":
+                return _waiting(fresh)
+            turn.observation = {"approved": False, "message": f"Nothing was run: {e}"}
+            return None
         turn.observation = {"approved": True, "error": f"The approved action failed: {e}"}
         a.status = "failed"
     return None
@@ -413,3 +431,98 @@ def _budget_exhausted(ctx: StepContext, turns: list[AgentTurn], budget: int) -> 
         data={"answer": "", "needs_human": True, "budget_exhausted": True, "turns": len(turns),
               "tool_trail": _tool_trail(turns)},
     )
+
+
+# ---------------------------------------------------------------- rules mode (no AI model)
+# Wording -> the general check that can answer it. Order is the order the results are shown in.
+RULES_CHECKS: list[tuple[str, str]] = [
+    ("briefing", r"need to know|this week|brief(?:ing)?\b|overview|what.s (?:happening|going on|new)|look-?ahead|"
+                 r"status update|catch me up|summar(?:y|ise|ize) of the project"),
+    ("linkage", r"\blate\b|delay|overdue|critical|schedul|programme|\bslip|float|feeds?\b|activit|affect|"
+                r"waiting on|hold(?:ing)? up|knock-?on|impact"),
+    ("actions", r"minutes|action (?:log|list|items?|register|tracker)|actions? (?:from|in|arising)|meeting"),
+    ("totals", r"\btotals?\b|\bsum\b|committed|\bspend\b|\bvalue\b|\bamount|\bcost|by vendor|per vendor|"
+               r"how much|\bpo value"),
+    ("coverage", r"no (?:matching|delivery|file|record)|without (?:a |an )?(?:matching|delivery|file|record|vendor)|"
+                 r"cross-?check|reconcil|unmatched|\bcoverage\b|not (?:linked|in the schedule|filed)|"
+                 r"has no |have no |missing record"),
+]
+
+
+def _rules_part(ctx: StepContext, check: str) -> SpecialistResult:
+    run = ctx.tools.run
+    if check == "briefing":
+        return general_skills.briefing_result(run("project_briefing", days=7))
+    if check == "linkage":
+        return general_skills.link_result(run("link_late_items"))
+    if check == "actions":
+        return general_skills.actions_result(ctx.db, run("read_meeting_actions", document=ctx.job.instruction))
+    if check == "totals":
+        out = run("committed_totals")
+        return general_skills.totals_result(out, out["lines"])
+    return general_skills.coverage_result(run("cross_check_records"))
+
+
+def run_rules_analysis(ctx: StepContext, note: str = "") -> SpecialistResult:
+    """The analyst without an AI model. It does what can be done by fixed rules and says plainly what it could not:
+      1. finds the records the job names (and the references it names that do not exist),
+      2. runs the general checks the wording points at (late items against the schedule, committed totals by vendor
+         and currency, record coverage, meeting actions, a briefing),
+      3. names what the stored records cannot answer (no logic links, no budget figure, no spec) and hands the
+         conclusion to a person.
+    Every number comes from a tool result; nothing is estimated."""
+    text = ctx.job.instruction
+    named = ctx.tools.run("find_named_records", text=text)
+    chosen = [k for k, rx in RULES_CHECKS if re.search(rx, text, re.I)]
+    if "briefing" in chosen and "linkage" in chosen:
+        chosen.remove("linkage")  # the briefing already holds late submittals and the deliveries threatening work
+    generic = not chosen
+    if generic:  # nothing in the wording points at a check: run the three that need no further input
+        chosen = ["linkage", "coverage", "totals"]
+    parts: list[tuple[str, SpecialistResult]] = []
+    missing: list[str] = []
+    for check in chosen:
+        try:
+            parts.append((check, _rules_part(ctx, check)))
+        except ToolError as e:
+            missing.append(f"The '{check}' check could not run ({e}); a person should look at this part.")
+    gaps = ctx.tools.run("list_data_gaps", question=text)["gaps"]
+
+    findings: list[dict] = []
+    evidence: list[dict] = []
+    summary_parts: list[str] = []
+    data: dict = {}
+    for check, r in parts:
+        summary_parts.append(r.summary)
+        findings += r.findings
+        evidence += r.evidence
+        missing += r.missing_information
+        data[check] = r.data
+    for rec in named["found"]:
+        findings.insert(0, {"label": f"Named in the job: {rec['label']}", "detail": f"This is the {rec['type'].replace('_', ' ')} "
+                                                                                  "the job refers to."})
+    for ref in named["not_found"]:
+        missing.append(f"{ref} is named in the job but is not in the project records; no near match was used.")
+    said = {x.split(":", 1)[0] for _, r in parts for x in (r.data.get("limits") or []) if isinstance(x, str)}
+    for g in gaps:
+        if g["code"] in said:  # the check already stated this limit
+            continue
+        missing.append(f"{g['message']} Needed from a person: {g['needs']}.")
+    if generic:
+        missing.append("The wording does not match any fixed check, so Amber ran the general checks only. A person or an "
+                       "AI model must interpret the question itself.")
+    if note and generic:
+        missing.append(note)
+    seen = {(e["type"], e["id"]): e for e in evidence}
+    ids = [rec["id"] for rec in named["found"] if str(rec["id"]).split("_", 1)[0] in ID_TYPES]
+    answer = ("Amber ran its fixed checks without an AI model and did not guess beyond them. "
+              + " ".join(summary_parts)).strip()
+    missing = list(dict.fromkeys(missing))
+    return SpecialistResult(
+        summary=answer, findings=findings[:40], evidence=list(seen.values())[:60],
+        assumptions=["Only fixed, rule-based checks were used; no AI model read the question."],
+        missing_information=missing, recommendations=[],
+        data={"answer": answer, "result_ids": ids, "cited_ids": [e["id"] for e in seen.values()][:60],
+              "dropped_citations": [], "model_confidence": None, "mode": "rules", "checks": chosen,
+              "tool_calls": len(ctx.tools.calls), "needs_human": bool(missing), "turns": len(ctx.tools.calls),
+              "named_records": named, "gaps": gaps, "parts": data, "tool_trail": []})

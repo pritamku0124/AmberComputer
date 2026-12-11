@@ -51,7 +51,8 @@ def _lead_times(data: dict) -> list[str]:
 def _recommendation(data: dict) -> list[str]:
     out = []
     rec, budget = data.get("recommended") or {}, data.get("budget")
-    if rec and budget and rec.get("amount") is not None and (rec.get("currency") or "USD") == data.get("currency") \
+    if rec and budget and rec.get("amount") is not None and rec.get("currency") \
+            and rec["currency"] == data.get("currency") \
             and rec["amount"] > budget:
         out.append(f"The recommended offer ({rec.get('currency')} {rec['amount']:,.0f}) is over the budget "
                    f"({data.get('currency')} {budget:,.0f}).")
@@ -62,9 +63,14 @@ def _recommendation(data: dict) -> list[str]:
 
 def _deliveries(data: dict) -> list[str]:
     ids = {d.get("id") for d in data.get("deliveries", [])}
-    return [f"{d.get('po_number')}: reported as delayed but " + ("not in the delivery records" if d.get("id") not in ids
-                                                                  else f"its slip is {d.get('slip_days')} days")
-            for d in data.get("delayed", []) if d.get("id") not in ids or (d.get("slip_days") or 0) <= 0]
+    out = [f"{d.get('po_number')}: reported as delayed but " + ("not in the delivery records" if d.get("id") not in ids
+                                                                 else f"its slip is {d.get('slip_days')} days")
+           for d in data.get("delayed", []) if d.get("id") not in ids or (d.get("slip_days") or 0) <= 0]
+    # a delivery past its planned date with no later date: late by the days since the planned date, never by a slip
+    out += [f"{d.get('po_number')}: reported as past due but " + ("not in the delivery records" if d.get("id") not in ids
+                                                                  else f"it is {d.get('days_late') or 0} days late")
+            for d in data.get("past_due", []) if d.get("id") not in ids or (d.get("days_late") or 0) <= 0]
+    return out
 
 
 def _overdue(data: dict) -> list[str]:

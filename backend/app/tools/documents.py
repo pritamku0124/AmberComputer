@@ -4,9 +4,13 @@ import re
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app import clock
+from app.extraction.bid_review import spec_commercial
+from app.extraction.bids import extract_bid
 from app.extraction.compare import check
 from app.extraction.offers import commercial, rules_offer
 from app.extraction.requirements import describe, rules_requirements
+from app.extraction.unit_convert import conversion, power_factor_in
 from app.models import ProjectDocument
 from app.tools.runner import tool
 
@@ -68,6 +72,7 @@ def extract_spec_requirements(db: Session, project_id: str, document_id: str) ->
     reqs = rules_requirements(d.content_text)
     return {"document": _doc_ref(d), "requirements": reqs, "unreadable": not d.content_text.strip(),
             "warning": (d.meta or {}).get("warning"),
+            "commercial": spec_commercial(d.content_text, today=clock.today(db)),  # validity, retention, need date...
             "_summary": f"Extracted {len(reqs)} requirements from {d.filename}, each with page and quote",
             "_message": f"Extracted {len(reqs)} measurable requirements from '{d.title}'"}
 
@@ -79,12 +84,23 @@ def check_offer_against_spec(db: Session, project_id: str, document_id: str, spe
     bid, spec = _doc(db, project_id, document_id), _doc(db, project_id, spec_document_id)
     reqs = rules_requirements(spec.content_text)
     offers = rules_offer(bid.content_text, reqs)
-    checks = [{"requirement": r["label"], "key": r["key"], "required": describe(r), "offered": offers[r["key"]],
-               **check(r, offers[r["key"]])} for r in reqs]
+    pf = power_factor_in(bid.content_text)  # a stated power factor lets kVA be compared with kW
+    checks = []
+    for r in reqs:
+        offer = offers[r["key"]]
+        got = check(r, offer, power_factor=pf[0] if pf else None)
+        conv = conversion(r, offer, pf[0] if pf else None) if offer else None
+        checks.append({"requirement": r["label"], "key": r["key"], "required": describe(r), "offered": offer, **got,
+                       # what the bid says about this line, in a word: never 'complies' for a value it does not state
+                       "verdict": {"pass": "complies", "fail": "deviates"}.get(got["result"])
+                                  or ("not stated" if offer is None else "cannot be compared"),
+                       **({"conversion": conv["text"] + (f" ({conv['factor']})" if conv.get("factor") else "")}
+                          if conv else {})})
     terms = commercial(bid.content_text)
+    all_terms = extract_bid(bid.content_text, filename=bid.filename, today=clock.today(db))
     fails = sum(c["result"] == "fail" for c in checks)
     unknown = sum(c["result"] == "unknown" for c in checks)
-    return {"offer_document": _doc_ref(bid), "spec_document": _doc_ref(spec), "commercial": terms, "checks": checks,
+    return {"offer_document": _doc_ref(bid), "spec_document": _doc_ref(spec), "commercial": terms, "terms": all_terms, "checks": checks,
             "_summary": f"{len(checks)} requirements: {len(checks) - fails - unknown} met, {fails} not met, "
                         f"{unknown} not stated",
             "_message": f"Checked '{bid.title}' against '{spec.title}'"}

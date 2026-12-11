@@ -1,0 +1,36 @@
+{
+  "voice": "Microsoft Zira Desktop",
+  "rate": 0,
+  "_how": "The 5-minute demo narration. demo.demo.ts speaks each line (by id) at the moment it reaches that part of the app, and waits for it to finish before the next one. Follows docs/DEMO_SCRIPT.md.",
+  "lines": {
+    "p1": "A project engineer's week is follow-through. Chasing vendors, reading vague replies, noticing a slipped date, and never sending the same email twice.",
+    "p2": "Amber Computer is an AI project engineer that does that work, over days. This is Project Alpha, with overdue submittals and delayed deliveries. And another agent can call Amber too, over MCP.",
+
+    "n1": "I give Amber a job in plain English. Find the overdue submittals, identify the vendors, and prepare follow-up emails.",
+    "n2": "Amber turns the goal into a plan. Each step names the specialist doing it.",
+    "n3": "Every finished step explains how sure Amber is, and why.",
+    "n4": "Then it stops and waits for approval. Each email shows exactly what will be sent, to whom, and why.",
+    "n5": "Sending can't be undone, so Amber asks me to confirm. The backend enforces this, not just the button.",
+
+    "d1": "Now days pass in the simulation. Vendors reply in plain text, and Amber reads each reply itself.",
+    "d2": "A firm date becomes a proposed record update. A vague one is handed to me, not applied.",
+    "d3": "Three more days. The vendor who never answered times out, so Amber flags it instead of waiting forever.",
+    "d4": "Amber added that record update to its plan by itself. I approve it, and the job finishes with a report.",
+
+    "r1": "Long jobs have to survive failures. I start another follow-up job, this time for delayed deliveries.",
+    "r2": "Halfway through, I stop the server.",
+    "r3": "And start it again. Amber continues from its last saved progress. The step it had already finished is not done again.",
+    "r4": "Now I make the second email fail once, and approve the emails.",
+    "r5": "The second email failed, so Amber retried. The first one was skipped, because it was already sent. The log also records the restart.",
+    "r6": "We tested this the hard way. Fifty seeded worlds, each crashed right after a random email or purchase order. Zero duplicate actions, zero stuck jobs.",
+
+    "u1": "Now a job Amber was never built for, with a real AI model switched on. Which delayed deliveries have slipped by more than ten days?",
+    "u2": "No fixed skill answers that, so the plan hands it to the Analyst Agent. The model picks the tools, and every call is logged.",
+    "u3": "The answer may cite only records that a tool really returned.",
+    "u4": "And reports show their sources. This switchgear review quotes the spec, with the page and the exact words, re-checked against the PDF.",
+
+    "f1": "Every requirement in the brief maps to an automated test.",
+    "f2": "AmberBench grades fourteen jobs by the final state of the database, three tries each. With Gemini Flash-Lite, every try passed, no made-up citation reached a result, and it cost under half a cent per job.",
+    "close": "Amber Computer. Built to make AI agents work on real-world problems."
+  }
+}

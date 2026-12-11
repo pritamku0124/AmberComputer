@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { api } from "../../api/client";
 import { timeAgo } from "../../lib/format";
 import { useApi } from "../../lib/useApi";
+import { ImportRegister } from "../imports/ImportRegister";
 import { Badge } from "../ui/Badge";
 import { Button } from "../ui/Button";
 import { EmptyState, ErrorState, LoadingState } from "../ui/States";
@@ -51,6 +52,7 @@ export function DocumentBrowser({ projectId, openId, onOpenChange }: {
           <Button className="col-span-2 sm:col-span-1" variant={showUpload ? "secondary" : "primary"} onClick={() => setShowUpload((s) => !s)}>
             <Upload size={15} /> Upload
           </Button>
+          <ImportRegister projectId={projectId} onDone={() => reload()} />
         </div>
       </div>
 

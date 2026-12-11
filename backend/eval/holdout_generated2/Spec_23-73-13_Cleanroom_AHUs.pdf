@@ -1,0 +1,139 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [4 0 R 6 0 R 8 0 R] /Count 3 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 5 0 R >>
+endobj
+5 0 obj
+<< /Length 1892 >>
+stream
+BT /F1 9.5 Tf 0.0 g 50 792.0 Td (PROJECT GAMMA, STERILE FILL-FINISH BLOCK, MEDCHAL, TELANGANA \(FICTIONAL\)) Tj ET
+BT /F1 9.5 Tf 0.0 g 50 779.6 Td (SECTION 23 73 13 - CLEANROOM AIR HANDLING UNITS) Tj ET
+BT /F1 9.5 Tf 0.0 g 50 767.3 Td (Revision B, issued for tender 06/09/2027) Tj ET
+BT /F1 9.5 Tf 0.0 g 50 754.9 Td (Page 1 of 3) Tj ET
+BT /F1 9.5 Tf 0.0 g 50 742.6 Td () Tj ET
+BT /F1 9.5 Tf 0.0 g 50 730.2 Td (PART 1 GENERAL) Tj ET
+BT /F1 9.5 Tf 0.0 g 50 717.9 Td () Tj ET
+BT /F1 9.5 Tf 0.0 g 50 705.5 Td (1.1 SCOPE) Tj ET
+BT /F1 9.5 Tf 0.0 g 50 693.2 Td (A. This Section covers four \(4\) double-skin, draw-through air handling units for the Grade B and Grade C) Tj ET
+BT /F1 9.5 Tf 0.0 g 50 680.8 Td (cleanroom suites, tagged AHU-CR1, AHU-CR2, AHU-CR3 and AHU-CR4.) Tj ET
+BT /F1 9.5 Tf 0.0 g 50 668.5 Td (B. AHU-CR1 and AHU-CR2 serve Block A. AHU-CR3 and AHU-CR4 serve Block B. All four are duty units. No) Tj ET
+BT /F1 9.5 Tf 0.0 g 50 656.1 Td (standby unit is provided.) Tj ET
+BT /F1 9.5 Tf 0.0 g 50 643.8 Td () Tj ET
+BT /F1 9.5 Tf 0.0 g 50 631.4 Td (1.2 SUBMITTALS) Tj ET
+BT /F1 9.5 Tf 0.0 g 50 619.1 Td (A. The Contractor shall submit product data, general arrangement drawings, fan curves, coil selection) Tj ET
+BT /F1 9.5 Tf 0.0 g 50 606.7 Td (printouts and casing leakage test certificates within 10 working days of order.) Tj ET
+BT /F1 9.5 Tf 0.0 g 50 594.4 Td (B. Working days are defined in Contract Appendix C.) Tj ET
+BT /F1 9.5 Tf 0.0 g 50 582.0 Td () Tj ET
+BT /F1 9.5 Tf 0.0 g 50 569.7 Td (1.3 QUALITY ASSURANCE) Tj ET
+BT /F1 9.5 Tf 0.0 g 50 557.3 Td (A. Casing leakage and filter bypass leakage shall be tested in accordance with EN 1886.) Tj ET
+BT /F1 9.5 Tf 0.0 g 50 545.0 Td (B. Motors shall comply with efficiency class IE3 or better to IEC 60034-30-1.) Tj ET
+BT /F1 9.5 Tf 0.0 g 50 532.6 Td (C. Fan airflow and pressure shall be tested in accordance with ISO 5801.) Tj ET
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 7 0 R >>
+endobj
+7 0 obj
+<< /Length 2494 >>
+stream
+BT /F1 9.5 Tf 0.0 g 50 792.0 Td (PROJECT GAMMA, SECTION 23 73 13 - CLEANROOM AIR HANDLING UNITS) Tj ET
+BT /F1 9.5 Tf 0.0 g 50 779.6 Td (Page 2 of 3) Tj ET
+BT /F1 9.5 Tf 0.0 g 50 767.3 Td () Tj ET
+BT /F1 9.5 Tf 0.0 g 50 754.9 Td (PART 2 PRODUCTS) Tj ET
+BT /F1 9.5 Tf 0.0 g 50 742.6 Td () Tj ET
+BT /F1 9.5 Tf 0.0 g 50 730.2 Td (2.1 DESIGN DUTY AND CONSTRUCTION) Tj ET
+BT /F1 9.5 Tf 0.0 g 50 717.9 Td (Each air handling unit shall meet or exceed every requirement in the table below.) Tj ET
+BT /F1 9.5 Tf 0.0 g 50 705.5 Td () Tj ET
+BT /F1 9.5 Tf 0.0 g 50 693.2 Td (Item | Requirement) Tj ET
+BT /F1 9.5 Tf 0.0 g 50 680.8 Td (Chilled water | 7 deg C supply, 12 deg C return) Tj ET
+BT /F1 9.5 Tf 0.0 g 50 668.5 Td (Supply airflow per unit | 18,000 m3/h minimum) Tj ET
+BT /F1 9.5 Tf 0.0 g 50 656.1 Td (External static pressure at that airflow | 650 Pa minimum) Tj ET
+BT /F1 9.5 Tf 0.0 g 50 643.8 Td (Total cooling capacity per unit | 190 kW minimum \(entering air 30 deg C dry bulb, 22 deg C wet bulb\)) Tj ET
+BT /F1 9.5 Tf 0.0 g 50 631.4 Td (Fan motor rating | 15 kW minimum, 4-pole) Tj ET
+BT /F1 9.5 Tf 0.0 g 50 619.1 Td (Motor efficiency | IE3 minimum) Tj ET
+BT /F1 9.5 Tf 0.0 g 50 606.7 Td (Electrical supply | 415 V plus or minus 10 percent, 3-phase, 50 Hz) Tj ET
+BT /F1 9.5 Tf 0.0 g 50 594.4 Td (Motor enclosure | IP55 minimum) Tj ET
+BT /F1 9.5 Tf 0.0 g 50 582.0 Td (Casing leakage class | L2 or better to EN 1886) Tj ET
+BT /F1 9.5 Tf 0.0 g 50 569.7 Td (Filter train inside the unit | G4 pre-filter and F9 final filter) Tj ET
+BT /F1 9.5 Tf 0.0 g 50 557.3 Td (Sound pressure level | 75 dB\(A\) maximum at 1 m) Tj ET
+BT /F1 9.5 Tf 0.0 g 50 545.0 Td () Tj ET
+BT /F1 9.5 Tf 0.0 g 50 532.6 Td (2.2 CASING) Tj ET
+BT /F1 9.5 Tf 0.0 g 50 520.3 Td (A. The casing shall be double skin with 50 mm insulated panels.) Tj ET
+BT /F1 9.5 Tf 0.0 g 50 507.9 Td (B. The internal skin of the casing shall be stainless steel AISI 304. Painted or pre-coated steel) Tj ET
+BT /F1 9.5 Tf 0.0 g 50 495.6 Td (internal skins will not be accepted.) Tj ET
+BT /F1 9.5 Tf 0.0 g 50 483.2 Td (C. The stainless steel internal skin shall be included in the price of the base bid. A skin priced as an) Tj ET
+BT /F1 9.5 Tf 0.0 g 50 470.9 Td (option will not be accepted as part of the base bid.) Tj ET
+BT /F1 9.5 Tf 0.0 g 50 458.5 Td () Tj ET
+BT /F1 9.5 Tf 0.0 g 50 446.2 Td (2.3 SPARE PARTS) Tj ET
+BT /F1 9.5 Tf 0.0 g 50 433.8 Td (A. The Contractor shall list one spare filter set per unit. Spares are not part of this price.) Tj ET
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 9 0 R >>
+endobj
+9 0 obj
+<< /Length 2857 >>
+stream
+BT /F1 9.5 Tf 0.0 g 50 792.0 Td (PROJECT GAMMA, SECTION 23 73 13 - CLEANROOM AIR HANDLING UNITS) Tj ET
+BT /F1 9.5 Tf 0.0 g 50 779.6 Td (Page 3 of 3) Tj ET
+BT /F1 9.5 Tf 0.0 g 50 767.3 Td () Tj ET
+BT /F1 9.5 Tf 0.0 g 50 754.9 Td (PART 3 COMMERCIAL) Tj ET
+BT /F1 9.5 Tf 0.0 g 50 742.6 Td () Tj ET
+BT /F1 9.5 Tf 0.0 g 50 730.2 Td (3.1 DELIVERY) Tj ET
+BT /F1 9.5 Tf 0.0 g 50 717.9 Td (A. The units shall be on site not later than 18/02/2028 \(Friday 18th February 2028\). Activity G1040 on) Tj ET
+BT /F1 9.5 Tf 0.0 g 50 705.5 Td (the Master Schedule starts on 21/02/2028.) Tj ET
+BT /F1 9.5 Tf 0.0 g 50 693.2 Td (B. Time is of the essence. Delivery periods are in calendar days.) Tj ET
+BT /F1 9.5 Tf 0.0 g 50 680.8 Td () Tj ET
+BT /F1 9.5 Tf 0.0 g 50 668.5 Td (3.2 PRICE BASIS) Tj ET
+BT /F1 9.5 Tf 0.0 g 50 656.1 Td (A. Bids shall be in INR, exclusive of GST, delivered to site \(Incoterm DAP, Hyderabad site, Incoterms) Tj ET
+BT /F1 9.5 Tf 0.0 g 50 643.8 Td (2020\).) Tj ET
+BT /F1 9.5 Tf 0.0 g 50 631.4 Td (B. A bid on any other basis \(for example EXW or FCA\) shall state every cost needed to reach the site,) Tj ET
+BT /F1 9.5 Tf 0.0 g 50 619.1 Td (including freight, insurance, customs duty and clearance. The Employer will not assume any figure that a) Tj ET
+BT /F1 9.5 Tf 0.0 g 50 606.7 Td (bid does not state.) Tj ET
+BT /F1 9.5 Tf 0.0 g 50 594.4 Td (C. A bid in a currency other than INR shall state the exchange rate used and its date.) Tj ET
+BT /F1 9.5 Tf 0.0 g 50 582.0 Td () Tj ET
+BT /F1 9.5 Tf 0.0 g 50 569.7 Td (3.3 BUDGET) Tj ET
+BT /F1 9.5 Tf 0.0 g 50 557.3 Td (A. The package budget is INR 3,10,00,000 \(3.10 crore\) exclusive of GST, delivered to site, including the) Tj ET
+BT /F1 9.5 Tf 0.0 g 50 545.0 Td (stainless steel internal skins.) Tj ET
+BT /F1 9.5 Tf 0.0 g 50 532.6 Td () Tj ET
+BT /F1 9.5 Tf 0.0 g 50 520.3 Td (3.4 WARRANTY) Tj ET
+BT /F1 9.5 Tf 0.0 g 50 507.9 Td (A. Warranty shall be at least 18 months from commissioning.) Tj ET
+BT /F1 9.5 Tf 0.0 g 50 495.6 Td () Tj ET
+BT /F1 9.5 Tf 0.0 g 50 483.2 Td (3.5 BID VALIDITY) Tj ET
+BT /F1 9.5 Tf 0.0 g 50 470.9 Td (A. Bids shall remain valid for at least 45 days from the bid date.) Tj ET
+BT /F1 9.5 Tf 0.0 g 50 458.5 Td () Tj ET
+BT /F1 9.5 Tf 0.0 g 50 446.2 Td (3.6 PAYMENT) Tj ET
+BT /F1 9.5 Tf 0.0 g 50 433.8 Td (A. Any advance payment shall not exceed 10 percent of the order value and shall be against an) Tj ET
+BT /F1 9.5 Tf 0.0 g 50 421.5 Td (unconditional bank guarantee.) Tj ET
+BT /F1 9.5 Tf 0.0 g 50 409.1 Td (B. A retention of 10 percent shall be held until successful commissioning.) Tj ET
+BT /F1 9.5 Tf 0.0 g 50 396.8 Td () Tj ET
+BT /F1 9.5 Tf 0.0 g 50 384.4 Td (3.7 PRICE FIRMNESS) Tj ET
+BT /F1 9.5 Tf 0.0 g 50 372.1 Td (A. Prices shall be firm and fixed until delivery. Price variation and escalation clauses will not be) Tj ET
+BT /F1 9.5 Tf 0.0 g 50 359.7 Td (accepted.) Tj ET
+endstream
+endobj
+xref
+0 10
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000127 00000 n 
+0000000224 00000 n 
+0000000350 00000 n 
+0000002294 00000 n 
+0000002420 00000 n 
+0000004966 00000 n 
+0000005092 00000 n 
+trailer
+<< /Size 10 /Root 1 0 R >>
+startxref
+8001
+%%EOF

@@ -1,0 +1,12 @@
+# Shell scripts must keep LF line endings, or bash fails on Windows checkouts
+*.sh text eol=lf
+
+# Documents and test mail must reach every checkout byte for byte (no line-ending changes)
+*.pdf binary
+*.xlsx binary
+*.xls binary
+*.docx binary
+*.png binary
+*.jpg binary
+*.eml -text
+*.mbox -text

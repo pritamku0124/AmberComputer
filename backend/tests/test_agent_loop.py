@@ -223,9 +223,9 @@ def test_t2_06_unknown_tool_is_refused_logged_and_the_loop_goes_on(client, fake_
 
 # ---------------------------------------------------------------- T2-07 approval gate
 def test_t2_07_send_email_creates_an_approval_and_sends_nothing_until_approved(client, fake_llm):
-    to = "orders@lightco.example"
+    to = "arjun.mehta@voltline.demo"  # W2: a send only goes to a known vendor contact (was an unknown address)
     fake_llm([PLAN, call("send_email", to=to, subject="PO-1006 delivery date", body="Please confirm.")])
-    j = start_job(client, "Ask the lighting supplier for a delivery date.")
+    j = start_job(client, "Ask the electrical supplier for a delivery date.")
 
     assert j["status"] == "waiting_approval"
     [a] = pending_approvals(client, j["id"])

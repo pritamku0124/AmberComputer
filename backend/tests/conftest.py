@@ -171,6 +171,18 @@ def answer_questions(client, job_id: str, answer: str = "Continue with what you 
     return job(client, job_id)
 
 
+def start_job_answered(client, key_or_text: str, **extra) -> dict:
+    """Start a job and, when Amber stops to ask because a bid leaves something unstated, check the question names
+    what is missing and tell it to go on. The demo switchgear job asks: one bid omits frequency, the IEC 61439-2 type
+    test and the meter class, and the package has no need date, so its comparison is under the ask threshold."""
+    j = start_job(client, key_or_text, **extra)
+    while j["status"] == "waiting_input":
+        qs = [q for q in client.get("/api/clarifications?status=pending").json() if q["job_id"] == j["id"]]
+        assert qs and all(q.get("question") for q in qs), qs
+        j = answer_questions(client, j["id"])
+    return j
+
+
 def approve_all(client, job_id: str) -> None:
     for a in pending_approvals(client, job_id):
         r = client.post(f"/api/approvals/{a['id']}/decision",

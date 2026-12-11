@@ -5,7 +5,7 @@ Criterion 16 (mobile + desktop) is a visual check done in the browser - see docs
 """
 from sqlalchemy import select
 
-from conftest import approve_all, job, pending_approvals, start_job
+from conftest import approve_all, job, pending_approvals, start_job, start_job_answered
 
 
 # 1 ---------------------------------------------------------------------
@@ -40,7 +40,7 @@ def test_03_amber_selects_appropriate_specialists(client):
 
 # 4 ---------------------------------------------------------------------
 def test_04_specialists_return_structured_results(client):
-    j = start_job(client, "switchgear")
+    j = start_job_answered(client, "switchgear")
     required = {"status", "summary", "findings", "evidence", "assumptions", "missing_information",
                 "confidence", "recommendations"}
     for a in j["agent_executions"]:
@@ -226,7 +226,7 @@ def test_14_completed_sends_are_not_repeated_after_recovery(client):
 
 # 15 --------------------------------------------------------------------
 def test_15_final_report_has_supporting_evidence(client):
-    j = start_job(client, "switchgear")
+    j = start_job_answered(client, "switchgear")
     assert j["status"] == "completed"
     report = j["final_report"]
     for section in ("## Your instruction", "## Results", "## Conflicting evidence", "## Recommendations",

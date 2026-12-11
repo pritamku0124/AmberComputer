@@ -24,7 +24,10 @@ def question_text(step: JobStep, score: float, threshold: float, reasons: list[d
 
 
 def ask(db: Session, job: Job, step: JobStep, score: float, threshold: float, reasons: list[dict]) -> ClarificationRequest:
-    q = ClarificationRequest(job_id=job.id, step_id=step.id, question=question_text(step, score, threshold, reasons),
+    # a specialist that stopped on an ambiguous request supplies its own question (options built from the records)
+    own = ((step.result_data or {}).get("data") or {}).get("question")
+    text = own if isinstance(own, str) and own.strip() else question_text(step, score, threshold, reasons)
+    q = ClarificationRequest(job_id=job.id, step_id=step.id, question=text,
                              reasons=reasons, confidence=score, threshold=threshold)
     db.add(q)
     db.flush()

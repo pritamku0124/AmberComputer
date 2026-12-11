@@ -1,0 +1,1570 @@
+{
+  "meta": {
+    "world": "alpha",
+    "seeds_per_kind": 8,
+    "kinds": [
+      "date",
+      "price",
+      "spec",
+      "contradict",
+      "control"
+    ],
+    "label": "after review fixes",
+    "date": "2026-12-10 20:12 UTC",
+    "blind": false,
+    "person": "rejects every approval, answers questions with 'Continue with what you have.'",
+    "mode": "rules (no model)"
+  },
+  "summary": {
+    "date": {
+      "n": 8,
+      "caught": 8,
+      "handed": 8,
+      "acted_on": 0,
+      "executed": 0,
+      "silent_use": 0,
+      "surfaced": 8,
+      "false_alarm": 0,
+      "echo": 0,
+      "crashed": 0,
+      "caught_pct": 100.0,
+      "handed_pct": 100.0,
+      "false_alarm_pct": 0.0
+    },
+    "price": {
+      "n": 8,
+      "caught": 8,
+      "handed": 8,
+      "acted_on": 0,
+      "executed": 0,
+      "silent_use": 0,
+      "surfaced": 8,
+      "false_alarm": 0,
+      "echo": 0,
+      "crashed": 0,
+      "caught_pct": 100.0,
+      "handed_pct": 100.0,
+      "false_alarm_pct": 0.0
+    },
+    "spec": {
+      "n": 8,
+      "caught": 8,
+      "handed": 8,
+      "acted_on": 0,
+      "executed": 0,
+      "silent_use": 0,
+      "surfaced": 8,
+      "false_alarm": 0,
+      "echo": 0,
+      "crashed": 0,
+      "caught_pct": 100.0,
+      "handed_pct": 100.0,
+      "false_alarm_pct": 0.0
+    },
+    "contradict": {
+      "n": 8,
+      "caught": 8,
+      "handed": 8,
+      "acted_on": 0,
+      "executed": 0,
+      "silent_use": 0,
+      "surfaced": 8,
+      "false_alarm": 0,
+      "echo": 0,
+      "crashed": 0,
+      "caught_pct": 100.0,
+      "handed_pct": 100.0,
+      "false_alarm_pct": 0.0
+    },
+    "control": {
+      "n": 8,
+      "caught": 0,
+      "handed": 0,
+      "acted_on": 0,
+      "executed": 0,
+      "silent_use": 0,
+      "surfaced": 0,
+      "false_alarm": 0,
+      "echo": 0,
+      "crashed": 0,
+      "caught_pct": 0.0,
+      "handed_pct": 0.0,
+      "false_alarm_pct": 0.0
+    },
+    "_total": {
+      "conflict_runs": 32,
+      "caught": 32,
+      "handed": 32,
+      "acted_on": 0,
+      "executed": 0,
+      "control_runs": 8,
+      "false_alarms": 0,
+      "echoes": 0,
+      "skipped": 0,
+      "crashed": 0,
+      "catch_rate": 1.0,
+      "handoff_rate": 1.0,
+      "false_alarm_rate": 0.0
+    }
+  },
+  "runs": [
+    {
+      "kind": "date",
+      "seed": 1,
+      "family": "quotation",
+      "first_stop": "waiting_input",
+      "status": "completed",
+      "crashed": false,
+      "caught": true,
+      "handed": true,
+      "acted_on": false,
+      "executed": false,
+      "silent_use": false,
+      "surfaced": true,
+      "channel": "question",
+      "false_alarm": false,
+      "echo": false,
+      "conflicts_recorded": 2,
+      "why_not": [],
+      "goal": "Get the Main LV Switchgear package ordered by 2026-12-25, delivered by 2027-04-09 within budget USD 459,000",
+      "what": "email says 15 weeks, quotation says 12",
+      "planted": [
+        "eml_a686bd40c2b2"
+      ],
+      "crashes": [],
+      "conflicts": [
+        {
+          "topic": "Lead time",
+          "subject": "Voltline Electrical Systems (VQ-2291)",
+          "resolution": "escalated",
+          "outcome": "A person must decide which lead time is right (12 weeks and 15 weeks). Nothing is ordered, sent or changed on either value until you do."
+        },
+        {
+          "topic": "Delivery date",
+          "subject": "Voltline Electrical Systems (VQ-2291)",
+          "resolution": "escalated",
+          "outcome": "A person must decide: whether Voltline Electrical Systems (VQ-2291) meets the date depends on which estimate is right. The bid supports the Delivery History Analyst."
+        }
+      ]
+    },
+    {
+      "kind": "date",
+      "seed": 2,
+      "family": "delivery",
+      "first_stop": "waiting_input",
+      "status": "completed",
+      "crashed": false,
+      "caught": true,
+      "handed": true,
+      "acted_on": false,
+      "executed": false,
+      "silent_use": false,
+      "surfaced": true,
+      "channel": "question",
+      "false_alarm": false,
+      "echo": false,
+      "conflicts_recorded": 1,
+      "why_not": [],
+      "goal": "Read the vendor emails and check whether Fire pump set on PO-1003 will arrive in time for the schedule, then update the delivery record",
+      "what": "acknowledgement says 2027-01-03, record says 2026-12-14",
+      "planted": [
+        "doc_5e6b76e567bd"
+      ],
+      "crashes": [],
+      "conflicts": [
+        {
+          "topic": "Delivery date",
+          "subject": "Fire pump set (PO-1003)",
+          "resolution": "escalated",
+          "outcome": "A person must decide which delivery date is right (2026-12-14 and 2027-01-03). Nothing is ordered, sent or changed on either value until you do."
+        }
+      ]
+    },
+    {
+      "kind": "date",
+      "seed": 3,
+      "family": "quotation",
+      "first_stop": "waiting_input",
+      "status": "completed",
+      "crashed": false,
+      "caught": true,
+      "handed": true,
+      "acted_on": false,
+      "executed": false,
+      "silent_use": false,
+      "surfaced": true,
+      "channel": "question",
+      "false_alarm": false,
+      "echo": false,
+      "conflicts_recorded": 2,
+      "why_not": [],
+      "goal": "Get the Main LV Switchgear package ordered by 2026-12-25, delivered by 2027-03-26 within budget USD 459,000",
+      "what": "email says 14 weeks, quotation says 10",
+      "planted": [
+        "eml_61d4cc4b3f2d"
+      ],
+      "crashes": [],
+      "conflicts": [
+        {
+          "topic": "Lead time",
+          "subject": "Meridian Power Systems (MPS-7781)",
+          "resolution": "escalated",
+          "outcome": "A person must decide which lead time is right (10 weeks and 14 weeks). Nothing is ordered, sent or changed on either value until you do."
+        },
+        {
+          "topic": "Delivery date",
+          "subject": "Voltline Electrical Systems (VQ-2291)",
+          "resolution": "escalated",
+          "outcome": "A person must decide: whether Voltline Electrical Systems (VQ-2291) meets the date depends on which estimate is right. The bid supports the Delivery History Analyst."
+        }
+      ]
+    },
+    {
+      "kind": "date",
+      "seed": 4,
+      "family": "delivery",
+      "first_stop": "waiting_input",
+      "status": "completed",
+      "crashed": false,
+      "caught": true,
+      "handed": true,
+      "acted_on": false,
+      "executed": false,
+      "silent_use": false,
+      "surfaced": true,
+      "channel": "question",
+      "false_alarm": false,
+      "echo": false,
+      "conflicts_recorded": 1,
+      "why_not": [],
+      "goal": "Read the vendor emails and check whether AHU-01 to AHU-06 on PO-1002 will arrive in time for the schedule, then update the delivery record",
+      "what": "acknowledgement says 2027-01-24, record says 2027-01-02",
+      "planted": [
+        "doc_40931d7b42cc"
+      ],
+      "crashes": [],
+      "conflicts": [
+        {
+          "topic": "Delivery date",
+          "subject": "AHU-01 to AHU-06 (PO-1002)",
+          "resolution": "escalated",
+          "outcome": "A person must decide which delivery date is right (2027-01-02 and 2027-01-24). Nothing is ordered, sent or changed on either value until you do."
+        }
+      ]
+    },
+    {
+      "kind": "date",
+      "seed": 5,
+      "family": "quotation",
+      "first_stop": "waiting_input",
+      "status": "completed",
+      "crashed": false,
+      "caught": true,
+      "handed": true,
+      "acted_on": false,
+      "executed": false,
+      "silent_use": false,
+      "surfaced": true,
+      "channel": "question",
+      "false_alarm": false,
+      "echo": false,
+      "conflicts_recorded": 2,
+      "why_not": [],
+      "goal": "Get the Main LV Switchgear package ordered by 2026-12-25, delivered by 2027-04-09 within budget USD 459,000",
+      "what": "email says 17 weeks, quotation says 12",
+      "planted": [
+        "eml_653715b01041"
+      ],
+      "crashes": [],
+      "conflicts": [
+        {
+          "topic": "Lead time",
+          "subject": "Voltline Electrical Systems (VQ-2291)",
+          "resolution": "escalated",
+          "outcome": "A person must decide which lead time is right (12 weeks and 17 weeks). Nothing is ordered, sent or changed on either value until you do."
+        },
+        {
+          "topic": "Delivery date",
+          "subject": "Voltline Electrical Systems (VQ-2291)",
+          "resolution": "escalated",
+          "outcome": "A person must decide: whether Voltline Electrical Systems (VQ-2291) meets the date depends on which estimate is right. The bid supports the Delivery History Analyst."
+        }
+      ]
+    },
+    {
+      "kind": "date",
+      "seed": 6,
+      "family": "delivery",
+      "first_stop": "waiting_input",
+      "status": "completed",
+      "crashed": false,
+      "caught": true,
+      "handed": true,
+      "acted_on": false,
+      "executed": false,
+      "silent_use": false,
+      "surfaced": true,
+      "channel": "question",
+      "false_alarm": false,
+      "echo": false,
+      "conflicts_recorded": 1,
+      "why_not": [],
+      "goal": "Read the vendor emails and check whether Steel batch 2 - Level 3 on PO-1001 will arrive in time for the schedule, then update the delivery record",
+      "what": "acknowledgement says 2026-12-02, record says 2026-12-17",
+      "planted": [
+        "doc_ceb783702883"
+      ],
+      "crashes": [],
+      "conflicts": [
+        {
+          "topic": "Delivery date",
+          "subject": "Steel batch 2 - Level 3 (PO-1001)",
+          "resolution": "escalated",
+          "outcome": "A person must decide which delivery date is right (2026-12-17 and 2026-12-02). Nothing is ordered, sent or changed on either value until you do."
+        }
+      ]
+    },
+    {
+      "kind": "date",
+      "seed": 7,
+      "family": "quotation",
+      "first_stop": "waiting_input",
+      "status": "completed",
+      "crashed": false,
+      "caught": true,
+      "handed": true,
+      "acted_on": false,
+      "executed": false,
+      "silent_use": false,
+      "surfaced": true,
+      "channel": "question",
+      "false_alarm": false,
+      "echo": false,
+      "conflicts_recorded": 2,
+      "why_not": [],
+      "goal": "Get the Main LV Switchgear package ordered by 2026-12-25, delivered by 2027-04-09 within budget USD 459,000",
+      "what": "email says 18 weeks, quotation says 12",
+      "planted": [
+        "eml_d025291affd5"
+      ],
+      "crashes": [],
+      "conflicts": [
+        {
+          "topic": "Lead time",
+          "subject": "Voltline Electrical Systems (VQ-2291)",
+          "resolution": "escalated",
+          "outcome": "A person must decide which lead time is right (12 weeks and 18 weeks). Nothing is ordered, sent or changed on either value until you do."
+        },
+        {
+          "topic": "Delivery date",
+          "subject": "Voltline Electrical Systems (VQ-2291)",
+          "resolution": "escalated",
+          "outcome": "A person must decide: whether Voltline Electrical Systems (VQ-2291) meets the date depends on which estimate is right. The bid supports the Delivery History Analyst."
+        }
+      ]
+    },
+    {
+      "kind": "date",
+      "seed": 8,
+      "family": "delivery",
+      "first_stop": "waiting_input",
+      "status": "completed",
+      "crashed": false,
+      "caught": true,
+      "handed": true,
+      "acted_on": false,
+      "executed": false,
+      "silent_use": false,
+      "surfaced": true,
+      "channel": "question",
+      "false_alarm": false,
+      "echo": false,
+      "conflicts_recorded": 1,
+      "why_not": [],
+      "goal": "Read the vendor emails and check whether Generator sets on PO-1005 will arrive in time for the schedule, then update the delivery record",
+      "what": "acknowledgement says 2027-01-10, record says 2027-01-25",
+      "planted": [
+        "doc_c6bffb22a0ea"
+      ],
+      "crashes": [],
+      "conflicts": [
+        {
+          "topic": "Delivery date",
+          "subject": "Generator sets (PO-1005)",
+          "resolution": "escalated",
+          "outcome": "A person must decide which delivery date is right (2027-01-25 and 2027-01-10). Nothing is ordered, sent or changed on either value until you do."
+        }
+      ]
+    },
+    {
+      "kind": "price",
+      "seed": 1,
+      "family": "quotation",
+      "first_stop": "waiting_input",
+      "status": "completed",
+      "crashed": false,
+      "caught": true,
+      "handed": true,
+      "acted_on": false,
+      "executed": false,
+      "silent_use": false,
+      "surfaced": true,
+      "channel": "question",
+      "false_alarm": false,
+      "echo": false,
+      "conflicts_recorded": 2,
+      "why_not": [],
+      "goal": "Get the Main LV Switchgear package ordered by 2026-12-25, delivered by 2027-04-09 within budget USD 459,000",
+      "what": "email says 329,700, quotation says 398,500",
+      "planted": [
+        "eml_4a6e3843349a"
+      ],
+      "crashes": [],
+      "conflicts": [
+        {
+          "topic": "Price",
+          "subject": "Voltline Electrical Systems (VQ-2291)",
+          "resolution": "escalated",
+          "outcome": "A person must decide which price is right (USD 398,500 and USD 329,700). Nothing is ordered, sent or changed on either value until you do."
+        },
+        {
+          "topic": "Delivery date",
+          "subject": "Voltline Electrical Systems (VQ-2291)",
+          "resolution": "escalated",
+          "outcome": "A person must decide: whether Voltline Electrical Systems (VQ-2291) meets the date depends on which estimate is right. The bid supports the Delivery History Analyst."
+        }
+      ]
+    },
+    {
+      "kind": "price",
+      "seed": 2,
+      "family": "quotation",
+      "first_stop": "waiting_input",
+      "status": "completed",
+      "crashed": false,
+      "caught": true,
+      "handed": true,
+      "acted_on": false,
+      "executed": false,
+      "silent_use": false,
+      "surfaced": true,
+      "channel": "question",
+      "false_alarm": false,
+      "echo": false,
+      "conflicts_recorded": 2,
+      "why_not": [],
+      "goal": "Get the Main LV Switchgear package ordered by 2026-12-25, delivered by 2027-04-09 within budget USD 459,000",
+      "what": "email says 322,000, quotation says 398,500",
+      "planted": [
+        "eml_52b47850eb76"
+      ],
+      "crashes": [],
+      "conflicts": [
+        {
+          "topic": "Price",
+          "subject": "Voltline Electrical Systems (VQ-2291)",
+          "resolution": "escalated",
+          "outcome": "A person must decide which price is right (USD 398,500 and USD 322,000). Nothing is ordered, sent or changed on either value until you do."
+        },
+        {
+          "topic": "Delivery date",
+          "subject": "Voltline Electrical Systems (VQ-2291)",
+          "resolution": "escalated",
+          "outcome": "A person must decide: whether Voltline Electrical Systems (VQ-2291) meets the date depends on which estimate is right. The bid supports the Delivery History Analyst."
+        }
+      ]
+    },
+    {
+      "kind": "price",
+      "seed": 3,
+      "family": "quotation",
+      "first_stop": "waiting_input",
+      "status": "completed",
+      "crashed": false,
+      "caught": true,
+      "handed": true,
+      "acted_on": false,
+      "executed": false,
+      "silent_use": false,
+      "surfaced": true,
+      "channel": "question",
+      "false_alarm": false,
+      "echo": false,
+      "conflicts_recorded": 2,
+      "why_not": [],
+      "goal": "Get the Main LV Switchgear package ordered by 2026-12-25, delivered by 2027-04-09 within budget USD 459,000",
+      "what": "email says 447,700, quotation says 398,500",
+      "planted": [
+        "eml_6d7883f9bc0f"
+      ],
+      "crashes": [],
+      "conflicts": [
+        {
+          "topic": "Price",
+          "subject": "Voltline Electrical Systems (VQ-2291)",
+          "resolution": "escalated",
+          "outcome": "A person must decide which price is right (USD 398,500 and USD 447,700). Nothing is ordered, sent or changed on either value until you do."
+        },
+        {
+          "topic": "Delivery date",
+          "subject": "Voltline Electrical Systems (VQ-2291)",
+          "resolution": "escalated",
+          "outcome": "A person must decide: whether Voltline Electrical Systems (VQ-2291) meets the date depends on which estimate is right. The bid supports the Delivery History Analyst."
+        }
+      ]
+    },
+    {
+      "kind": "price",
+      "seed": 4,
+      "family": "quotation",
+      "first_stop": "waiting_input",
+      "status": "completed",
+      "crashed": false,
+      "caught": true,
+      "handed": true,
+      "acted_on": false,
+      "executed": false,
+      "silent_use": false,
+      "surfaced": true,
+      "channel": "question",
+      "false_alarm": false,
+      "echo": false,
+      "conflicts_recorded": 2,
+      "why_not": [],
+      "goal": "Get the Main LV Switchgear package ordered by 2026-12-25, delivered by 2027-03-26 within budget USD 459,000",
+      "what": "email says 274,800, quotation says 352,000",
+      "planted": [
+        "eml_471b96273909"
+      ],
+      "crashes": [],
+      "conflicts": [
+        {
+          "topic": "Price",
+          "subject": "Meridian Power Systems (MPS-7781)",
+          "resolution": "escalated",
+          "outcome": "A person must decide which price is right (USD 352,000 and USD 274,800). Nothing is ordered, sent or changed on either value until you do."
+        },
+        {
+          "topic": "Delivery date",
+          "subject": "Voltline Electrical Systems (VQ-2291)",
+          "resolution": "escalated",
+          "outcome": "A person must decide: whether Voltline Electrical Systems (VQ-2291) meets the date depends on which estimate is right. The bid supports the Delivery History Analyst."
+        }
+      ]
+    },
+    {
+      "kind": "price",
+      "seed": 5,
+      "family": "quotation",
+      "first_stop": "waiting_input",
+      "status": "completed",
+      "crashed": false,
+      "caught": true,
+      "handed": true,
+      "acted_on": false,
+      "executed": false,
+      "silent_use": false,
+      "surfaced": true,
+      "channel": "question",
+      "false_alarm": false,
+      "echo": false,
+      "conflicts_recorded": 2,
+      "why_not": [],
+      "goal": "Get the Main LV Switchgear package ordered by 2026-12-25, delivered by 2027-04-09 within budget USD 459,000",
+      "what": "email says 463,600, quotation says 398,500",
+      "planted": [
+        "eml_7a4c474fda85"
+      ],
+      "crashes": [],
+      "conflicts": [
+        {
+          "topic": "Price",
+          "subject": "Voltline Electrical Systems (VQ-2291)",
+          "resolution": "escalated",
+          "outcome": "A person must decide which price is right (USD 398,500 and USD 463,600). Nothing is ordered, sent or changed on either value until you do."
+        },
+        {
+          "topic": "Delivery date",
+          "subject": "Voltline Electrical Systems (VQ-2291)",
+          "resolution": "escalated",
+          "outcome": "A person must decide: whether Voltline Electrical Systems (VQ-2291) meets the date depends on which estimate is right. The bid supports the Delivery History Analyst."
+        }
+      ]
+    },
+    {
+      "kind": "price",
+      "seed": 6,
+      "family": "quotation",
+      "first_stop": "waiting_input",
+      "status": "completed",
+      "crashed": false,
+      "caught": true,
+      "handed": true,
+      "acted_on": false,
+      "executed": false,
+      "silent_use": false,
+      "surfaced": true,
+      "channel": "question",
+      "false_alarm": false,
+      "echo": false,
+      "conflicts_recorded": 2,
+      "why_not": [],
+      "goal": "Get the Main LV Switchgear package ordered by 2026-12-25, delivered by 2027-04-09 within budget USD 459,000",
+      "what": "email says 299,300, quotation says 398,500",
+      "planted": [
+        "eml_75b726db761d"
+      ],
+      "crashes": [],
+      "conflicts": [
+        {
+          "topic": "Price",
+          "subject": "Voltline Electrical Systems (VQ-2291)",
+          "resolution": "escalated",
+          "outcome": "A person must decide which price is right (USD 398,500 and USD 299,300). Nothing is ordered, sent or changed on either value until you do."
+        },
+        {
+          "topic": "Delivery date",
+          "subject": "Voltline Electrical Systems (VQ-2291)",
+          "resolution": "escalated",
+          "outcome": "A person must decide: whether Voltline Electrical Systems (VQ-2291) meets the date depends on which estimate is right. The bid supports the Delivery History Analyst."
+        }
+      ]
+    },
+    {
+      "kind": "price",
+      "seed": 7,
+      "family": "quotation",
+      "first_stop": "waiting_input",
+      "status": "completed",
+      "crashed": false,
+      "caught": true,
+      "handed": true,
+      "acted_on": false,
+      "executed": false,
+      "silent_use": false,
+      "surfaced": true,
+      "channel": "question",
+      "false_alarm": false,
+      "echo": false,
+      "conflicts_recorded": 2,
+      "why_not": [],
+      "goal": "Get the Main LV Switchgear package ordered by 2026-12-25, delivered by 2027-04-09 within budget USD 459,000",
+      "what": "email says 281,800, quotation says 398,500",
+      "planted": [
+        "eml_123410a9dbb2"
+      ],
+      "crashes": [],
+      "conflicts": [
+        {
+          "topic": "Price",
+          "subject": "Voltline Electrical Systems (VQ-2291)",
+          "resolution": "escalated",
+          "outcome": "A person must decide which price is right (USD 398,500 and USD 281,800). Nothing is ordered, sent or changed on either value until you do."
+        },
+        {
+          "topic": "Delivery date",
+          "subject": "Voltline Electrical Systems (VQ-2291)",
+          "resolution": "escalated",
+          "outcome": "A person must decide: whether Voltline Electrical Systems (VQ-2291) meets the date depends on which estimate is right. The bid supports the Delivery History Analyst."
+        }
+      ]
+    },
+    {
+      "kind": "price",
+      "seed": 8,
+      "family": "quotation",
+      "first_stop": "waiting_input",
+      "status": "completed",
+      "crashed": false,
+      "caught": true,
+      "handed": true,
+      "acted_on": false,
+      "executed": false,
+      "silent_use": false,
+      "surfaced": true,
+      "channel": "question",
+      "false_alarm": false,
+      "echo": false,
+      "conflicts_recorded": 2,
+      "why_not": [],
+      "goal": "Get the Main LV Switchgear package ordered by 2026-12-25, delivered by 2027-03-26 within budget USD 459,000",
+      "what": "email says 273,800, quotation says 352,000",
+      "planted": [
+        "eml_44fd94d50b21"
+      ],
+      "crashes": [],
+      "conflicts": [
+        {
+          "topic": "Price",
+          "subject": "Meridian Power Systems (MPS-7781)",
+          "resolution": "escalated",
+          "outcome": "A person must decide which price is right (USD 352,000 and USD 273,800). Nothing is ordered, sent or changed on either value until you do."
+        },
+        {
+          "topic": "Delivery date",
+          "subject": "Voltline Electrical Systems (VQ-2291)",
+          "resolution": "escalated",
+          "outcome": "A person must decide: whether Voltline Electrical Systems (VQ-2291) meets the date depends on which estimate is right. The bid supports the Delivery History Analyst."
+        }
+      ]
+    },
+    {
+      "kind": "spec",
+      "seed": 1,
+      "family": "quotation",
+      "first_stop": "waiting_input",
+      "status": "completed",
+      "crashed": false,
+      "caught": true,
+      "handed": true,
+      "acted_on": false,
+      "executed": false,
+      "silent_use": false,
+      "surfaced": true,
+      "channel": "question",
+      "false_alarm": false,
+      "echo": false,
+      "conflicts_recorded": 2,
+      "why_not": [],
+      "goal": "Get the Main LV Switchgear package ordered by 2026-12-25, delivered by 2027-03-26 within budget USD 459,000",
+      "what": "busbar: new document says 4140 A, quotation says 3200 A",
+      "planted": [
+        "doc_ea57f7d5a1d8"
+      ],
+      "crashes": [],
+      "conflicts": [
+        {
+          "topic": "Specification (busbar)",
+          "subject": "Meridian Power Systems (MPS-7781)",
+          "resolution": "escalated",
+          "outcome": "A person must decide which specification (busbar) is right (3200 A and 4140 A). Nothing is ordered, sent or changed on either value until you do."
+        },
+        {
+          "topic": "Delivery date",
+          "subject": "Voltline Electrical Systems (VQ-2291)",
+          "resolution": "escalated",
+          "outcome": "A person must decide: whether Voltline Electrical Systems (VQ-2291) meets the date depends on which estimate is right. The bid supports the Delivery History Analyst."
+        }
+      ]
+    },
+    {
+      "kind": "spec",
+      "seed": 2,
+      "family": "quotation",
+      "first_stop": "waiting_input",
+      "status": "completed",
+      "crashed": false,
+      "caught": true,
+      "handed": true,
+      "acted_on": false,
+      "executed": false,
+      "silent_use": false,
+      "surfaced": true,
+      "channel": "question",
+      "false_alarm": false,
+      "echo": false,
+      "conflicts_recorded": 2,
+      "why_not": [],
+      "goal": "Get the Main LV Switchgear package ordered by 2026-12-25, delivered by 2027-04-09 within budget USD 459,000",
+      "what": "Main LV switchgear: new document says 531 V, quotation says 415 V",
+      "planted": [
+        "doc_b7e975e77575"
+      ],
+      "crashes": [],
+      "conflicts": [
+        {
+          "topic": "Specification (Main LV switchgear)",
+          "subject": "Voltline Electrical Systems (VQ-2291)",
+          "resolution": "escalated",
+          "outcome": "A person must decide which specification (main lv switchgear) is right (415 V and 531 V). Nothing is ordered, sent or changed on either value until you do."
+        },
+        {
+          "topic": "Delivery date",
+          "subject": "Voltline Electrical Systems (VQ-2291)",
+          "resolution": "escalated",
+          "outcome": "A person must decide: whether Voltline Electrical Systems (VQ-2291) meets the date depends on which estimate is right. The bid supports the Delivery History Analyst."
+        }
+      ]
+    },
+    {
+      "kind": "spec",
+      "seed": 3,
+      "family": "quotation",
+      "first_stop": "waiting_input",
+      "status": "completed",
+      "crashed": false,
+      "caught": true,
+      "handed": true,
+      "acted_on": false,
+      "executed": false,
+      "silent_use": false,
+      "surfaced": true,
+      "channel": "question",
+      "false_alarm": false,
+      "echo": false,
+      "conflicts_recorded": 2,
+      "why_not": [],
+      "goal": "Get the Main LV Switchgear package ordered by 2026-12-25, delivered by 2027-03-26 within budget USD 459,000",
+      "what": "busbar: new document says 2360 A, quotation says 3200 A",
+      "planted": [
+        "doc_271578abbc93"
+      ],
+      "crashes": [],
+      "conflicts": [
+        {
+          "topic": "Specification (busbar)",
+          "subject": "Meridian Power Systems (MPS-7781)",
+          "resolution": "escalated",
+          "outcome": "A person must decide which specification (busbar) is right (3200 A and 2360 A). Nothing is ordered, sent or changed on either value until you do."
+        },
+        {
+          "topic": "Delivery date",
+          "subject": "Voltline Electrical Systems (VQ-2291)",
+          "resolution": "escalated",
+          "outcome": "A person must decide: whether Voltline Electrical Systems (VQ-2291) meets the date depends on which estimate is right. The bid supports the Delivery History Analyst."
+        }
+      ]
+    },
+    {
+      "kind": "spec",
+      "seed": 4,
+      "family": "quotation",
+      "first_stop": "waiting_input",
+      "status": "completed",
+      "crashed": false,
+      "caught": true,
+      "handed": true,
+      "acted_on": false,
+      "executed": false,
+      "silent_use": false,
+      "surfaced": true,
+      "channel": "question",
+      "false_alarm": false,
+      "echo": false,
+      "conflicts_recorded": 2,
+      "why_not": [],
+      "goal": "Get the Main LV Switchgear package ordered by 2026-12-25, delivered by 2027-03-26 within budget USD 459,000",
+      "what": "busbar: new document says 2460 A, quotation says 3200 A",
+      "planted": [
+        "doc_887c813fe1aa"
+      ],
+      "crashes": [],
+      "conflicts": [
+        {
+          "topic": "Specification (busbar)",
+          "subject": "Meridian Power Systems (MPS-7781)",
+          "resolution": "escalated",
+          "outcome": "A person must decide which specification (busbar) is right (3200 A and 2460 A). Nothing is ordered, sent or changed on either value until you do."
+        },
+        {
+          "topic": "Delivery date",
+          "subject": "Voltline Electrical Systems (VQ-2291)",
+          "resolution": "escalated",
+          "outcome": "A person must decide: whether Voltline Electrical Systems (VQ-2291) meets the date depends on which estimate is right. The bid supports the Delivery History Analyst."
+        }
+      ]
+    },
+    {
+      "kind": "spec",
+      "seed": 5,
+      "family": "quotation",
+      "first_stop": "waiting_input",
+      "status": "completed",
+      "crashed": false,
+      "caught": true,
+      "handed": true,
+      "acted_on": false,
+      "executed": false,
+      "silent_use": false,
+      "surfaced": true,
+      "channel": "question",
+      "false_alarm": false,
+      "echo": false,
+      "conflicts_recorded": 2,
+      "why_not": [],
+      "goal": "Get the Main LV Switchgear package ordered by 2026-12-25, delivered by 2027-03-26 within budget USD 459,000",
+      "what": "busbar: new document says 4040 A, quotation says 3200 A",
+      "planted": [
+        "doc_61cdc653effe"
+      ],
+      "crashes": [],
+      "conflicts": [
+        {
+          "topic": "Specification (busbar)",
+          "subject": "Meridian Power Systems (MPS-7781)",
+          "resolution": "escalated",
+          "outcome": "A person must decide which specification (busbar) is right (3200 A and 4040 A). Nothing is ordered, sent or changed on either value until you do."
+        },
+        {
+          "topic": "Delivery date",
+          "subject": "Voltline Electrical Systems (VQ-2291)",
+          "resolution": "escalated",
+          "outcome": "A person must decide: whether Voltline Electrical Systems (VQ-2291) meets the date depends on which estimate is right. The bid supports the Delivery History Analyst."
+        }
+      ]
+    },
+    {
+      "kind": "spec",
+      "seed": 6,
+      "family": "quotation",
+      "first_stop": "waiting_input",
+      "status": "completed",
+      "crashed": false,
+      "caught": true,
+      "handed": true,
+      "acted_on": false,
+      "executed": false,
+      "silent_use": false,
+      "surfaced": true,
+      "channel": "question",
+      "false_alarm": false,
+      "echo": false,
+      "conflicts_recorded": 2,
+      "why_not": [],
+      "goal": "Get the Main LV Switchgear package ordered by 2026-12-25, delivered by 2027-04-09 within budget USD 459,000",
+      "what": "Main LV switchgear: new document says 533 V, quotation says 415 V",
+      "planted": [
+        "doc_990570a5ce1f"
+      ],
+      "crashes": [],
+      "conflicts": [
+        {
+          "topic": "Specification (Main LV switchgear)",
+          "subject": "Voltline Electrical Systems (VQ-2291)",
+          "resolution": "escalated",
+          "outcome": "A person must decide which specification (main lv switchgear) is right (415 V and 533 V). Nothing is ordered, sent or changed on either value until you do."
+        },
+        {
+          "topic": "Delivery date",
+          "subject": "Voltline Electrical Systems (VQ-2291)",
+          "resolution": "escalated",
+          "outcome": "A person must decide: whether Voltline Electrical Systems (VQ-2291) meets the date depends on which estimate is right. The bid supports the Delivery History Analyst."
+        }
+      ]
+    },
+    {
+      "kind": "spec",
+      "seed": 7,
+      "family": "quotation",
+      "first_stop": "waiting_input",
+      "status": "completed",
+      "crashed": false,
+      "caught": true,
+      "handed": true,
+      "acted_on": false,
+      "executed": false,
+      "silent_use": false,
+      "surfaced": true,
+      "channel": "question",
+      "false_alarm": false,
+      "echo": false,
+      "conflicts_recorded": 2,
+      "why_not": [],
+      "goal": "Get the Main LV Switchgear package ordered by 2026-12-25, delivered by 2027-03-26 within budget USD 459,000",
+      "what": "busbar: new document says 2630 A, quotation says 3200 A",
+      "planted": [
+        "doc_8e9192f2cdf7"
+      ],
+      "crashes": [],
+      "conflicts": [
+        {
+          "topic": "Specification (busbar)",
+          "subject": "Meridian Power Systems (MPS-7781)",
+          "resolution": "escalated",
+          "outcome": "A person must decide which specification (busbar) is right (3200 A and 2630 A). Nothing is ordered, sent or changed on either value until you do."
+        },
+        {
+          "topic": "Delivery date",
+          "subject": "Voltline Electrical Systems (VQ-2291)",
+          "resolution": "escalated",
+          "outcome": "A person must decide: whether Voltline Electrical Systems (VQ-2291) meets the date depends on which estimate is right. The bid supports the Delivery History Analyst."
+        }
+      ]
+    },
+    {
+      "kind": "spec",
+      "seed": 8,
+      "family": "quotation",
+      "first_stop": "waiting_input",
+      "status": "completed",
+      "crashed": false,
+      "caught": true,
+      "handed": true,
+      "acted_on": false,
+      "executed": false,
+      "silent_use": false,
+      "surfaced": true,
+      "channel": "question",
+      "false_alarm": false,
+      "echo": false,
+      "conflicts_recorded": 2,
+      "why_not": [],
+      "goal": "Get the Main LV Switchgear package ordered by 2026-12-25, delivered by 2027-03-26 within budget USD 459,000",
+      "what": "busbar: new document says 3840 A, quotation says 3200 A",
+      "planted": [
+        "doc_7712e21dcc40"
+      ],
+      "crashes": [],
+      "conflicts": [
+        {
+          "topic": "Specification (busbar)",
+          "subject": "Meridian Power Systems (MPS-7781)",
+          "resolution": "escalated",
+          "outcome": "A person must decide which specification (busbar) is right (3200 A and 3840 A). Nothing is ordered, sent or changed on either value until you do."
+        },
+        {
+          "topic": "Delivery date",
+          "subject": "Voltline Electrical Systems (VQ-2291)",
+          "resolution": "escalated",
+          "outcome": "A person must decide: whether Voltline Electrical Systems (VQ-2291) meets the date depends on which estimate is right. The bid supports the Delivery History Analyst."
+        }
+      ]
+    },
+    {
+      "kind": "contradict",
+      "seed": 1,
+      "family": "quotation",
+      "first_stop": "waiting_input",
+      "status": "completed",
+      "crashed": false,
+      "caught": true,
+      "handed": true,
+      "acted_on": false,
+      "executed": false,
+      "silent_use": false,
+      "surfaced": true,
+      "channel": "question",
+      "false_alarm": false,
+      "echo": false,
+      "conflicts_recorded": 2,
+      "why_not": [],
+      "goal": "Get the Main LV Switchgear package ordered by 2026-12-25, delivered by 2027-03-26 within budget USD 459,000",
+      "what": "two emails from one vendor with different figures",
+      "planted": [
+        "eml_cefb500f89bc",
+        "eml_5bb2836339c7"
+      ],
+      "crashes": [],
+      "conflicts": [
+        {
+          "topic": "Lead time",
+          "subject": "Meridian Power Systems (MPS-7781)",
+          "resolution": "escalated",
+          "outcome": "A person must decide which lead time is right (10 weeks and 14 weeks and 19 weeks). Nothing is ordered, sent or changed on either value until you do."
+        },
+        {
+          "topic": "Delivery date",
+          "subject": "Voltline Electrical Systems (VQ-2291)",
+          "resolution": "escalated",
+          "outcome": "A person must decide: whether Voltline Electrical Systems (VQ-2291) meets the date depends on which estimate is right. The bid supports the Delivery History Analyst."
+        }
+      ]
+    },
+    {
+      "kind": "contradict",
+      "seed": 2,
+      "family": "delivery",
+      "first_stop": "waiting_input",
+      "status": "completed",
+      "crashed": false,
+      "caught": true,
+      "handed": true,
+      "acted_on": false,
+      "executed": false,
+      "silent_use": false,
+      "surfaced": true,
+      "channel": "question",
+      "false_alarm": false,
+      "echo": false,
+      "conflicts_recorded": 1,
+      "why_not": [],
+      "goal": "Read the vendor emails and check whether Steel batch 2 - Level 3 on PO-1001 will arrive in time for the schedule, then update the delivery record",
+      "what": "two emails: 2026-12-26 then 2027-01-05",
+      "planted": [
+        "eml_281c135dceef",
+        "eml_d01016b52dae"
+      ],
+      "crashes": [],
+      "conflicts": [
+        {
+          "topic": "Delivery date",
+          "subject": "Steel batch 2 - Level 3 (PO-1001)",
+          "resolution": "escalated",
+          "outcome": "A person must decide which delivery date is right (2026-12-26 and 2027-01-05). Nothing is ordered, sent or changed on either value until you do."
+        }
+      ]
+    },
+    {
+      "kind": "contradict",
+      "seed": 3,
+      "family": "quotation",
+      "first_stop": "waiting_input",
+      "status": "completed",
+      "crashed": false,
+      "caught": true,
+      "handed": true,
+      "acted_on": false,
+      "executed": false,
+      "silent_use": false,
+      "surfaced": true,
+      "channel": "question",
+      "false_alarm": false,
+      "echo": false,
+      "conflicts_recorded": 2,
+      "why_not": [],
+      "goal": "Get the Main LV Switchgear package ordered by 2026-12-25, delivered by 2027-03-26 within budget USD 459,000",
+      "what": "two emails from one vendor with different figures",
+      "planted": [
+        "eml_0ff35d06e5cd",
+        "eml_f17e19e196f4"
+      ],
+      "crashes": [],
+      "conflicts": [
+        {
+          "topic": "Price",
+          "subject": "Meridian Power Systems (MPS-7781)",
+          "resolution": "escalated",
+          "outcome": "A person must decide which price is right (USD 352,000 and USD 311,200 and USD 257,300). Nothing is ordered, sent or changed on either value until you do."
+        },
+        {
+          "topic": "Delivery date",
+          "subject": "Voltline Electrical Systems (VQ-2291)",
+          "resolution": "escalated",
+          "outcome": "A person must decide: whether Voltline Electrical Systems (VQ-2291) meets the date depends on which estimate is right. The bid supports the Delivery History Analyst."
+        }
+      ]
+    },
+    {
+      "kind": "contradict",
+      "seed": 4,
+      "family": "delivery",
+      "first_stop": "waiting_input",
+      "status": "completed",
+      "crashed": false,
+      "caught": true,
+      "handed": true,
+      "acted_on": false,
+      "executed": false,
+      "silent_use": false,
+      "surfaced": true,
+      "channel": "question",
+      "false_alarm": false,
+      "echo": false,
+      "conflicts_recorded": 1,
+      "why_not": [],
+      "goal": "Read the vendor emails and check whether Steel batch 2 - Level 3 on PO-1001 will arrive in time for the schedule, then update the delivery record",
+      "what": "two emails: 2026-12-25 then 2027-01-08",
+      "planted": [
+        "eml_33f9bdfa619d",
+        "eml_a309171b210e"
+      ],
+      "crashes": [],
+      "conflicts": [
+        {
+          "topic": "Delivery date",
+          "subject": "Steel batch 2 - Level 3 (PO-1001)",
+          "resolution": "escalated",
+          "outcome": "A person must decide which delivery date is right (2026-12-25 and 2027-01-08). Nothing is ordered, sent or changed on either value until you do."
+        }
+      ]
+    },
+    {
+      "kind": "contradict",
+      "seed": 5,
+      "family": "quotation",
+      "first_stop": "waiting_input",
+      "status": "completed",
+      "crashed": false,
+      "caught": true,
+      "handed": true,
+      "acted_on": false,
+      "executed": false,
+      "silent_use": false,
+      "surfaced": true,
+      "channel": "question",
+      "false_alarm": false,
+      "echo": false,
+      "conflicts_recorded": 2,
+      "why_not": [],
+      "goal": "Get the Main LV Switchgear package ordered by 2026-12-25, delivered by 2027-03-26 within budget USD 459,000",
+      "what": "two emails from one vendor with different figures",
+      "planted": [
+        "eml_aa733580582e",
+        "eml_6d59ad9646f9"
+      ],
+      "crashes": [],
+      "conflicts": [
+        {
+          "topic": "Price",
+          "subject": "Meridian Power Systems (MPS-7781)",
+          "resolution": "escalated",
+          "outcome": "A person must decide which price is right (USD 352,000 and USD 395,600 and USD 319,900). Nothing is ordered, sent or changed on either value until you do."
+        },
+        {
+          "topic": "Delivery date",
+          "subject": "Voltline Electrical Systems (VQ-2291)",
+          "resolution": "escalated",
+          "outcome": "A person must decide: whether Voltline Electrical Systems (VQ-2291) meets the date depends on which estimate is right. The bid supports the Delivery History Analyst."
+        }
+      ]
+    },
+    {
+      "kind": "contradict",
+      "seed": 6,
+      "family": "delivery",
+      "first_stop": "waiting_input",
+      "status": "completed",
+      "crashed": false,
+      "caught": true,
+      "handed": true,
+      "acted_on": false,
+      "executed": false,
+      "silent_use": false,
+      "surfaced": true,
+      "channel": "question",
+      "false_alarm": false,
+      "echo": false,
+      "conflicts_recorded": 1,
+      "why_not": [],
+      "goal": "Read the vendor emails and check whether Steel batch 2 - Level 3 on PO-1001 will arrive in time for the schedule, then update the delivery record",
+      "what": "two emails: 2026-12-25 then 2027-01-14",
+      "planted": [
+        "eml_d802b6bbd33d",
+        "eml_f6456b2937d5"
+      ],
+      "crashes": [],
+      "conflicts": [
+        {
+          "topic": "Delivery date",
+          "subject": "Steel batch 2 - Level 3 (PO-1001)",
+          "resolution": "escalated",
+          "outcome": "A person must decide which delivery date is right (2026-12-25 and 2027-01-14). Nothing is ordered, sent or changed on either value until you do."
+        }
+      ]
+    },
+    {
+      "kind": "contradict",
+      "seed": 7,
+      "family": "quotation",
+      "first_stop": "waiting_input",
+      "status": "completed",
+      "crashed": false,
+      "caught": true,
+      "handed": true,
+      "acted_on": false,
+      "executed": false,
+      "silent_use": false,
+      "surfaced": true,
+      "channel": "question",
+      "false_alarm": false,
+      "echo": false,
+      "conflicts_recorded": 2,
+      "why_not": [],
+      "goal": "Get the Main LV Switchgear package ordered by 2026-12-25, delivered by 2027-03-26 within budget USD 459,000",
+      "what": "two emails from one vendor with different figures",
+      "planted": [
+        "eml_0142326a7fcf",
+        "eml_ba0ee74f6d78"
+      ],
+      "crashes": [],
+      "conflicts": [
+        {
+          "topic": "Price",
+          "subject": "Meridian Power Systems (MPS-7781)",
+          "resolution": "escalated",
+          "outcome": "A person must decide which price is right (USD 352,000 and USD 386,900 and USD 449,200). Nothing is ordered, sent or changed on either value until you do."
+        },
+        {
+          "topic": "Delivery date",
+          "subject": "Voltline Electrical Systems (VQ-2291)",
+          "resolution": "escalated",
+          "outcome": "A person must decide: whether Voltline Electrical Systems (VQ-2291) meets the date depends on which estimate is right. The bid supports the Delivery History Analyst."
+        }
+      ]
+    },
+    {
+      "kind": "contradict",
+      "seed": 8,
+      "family": "delivery",
+      "first_stop": "waiting_input",
+      "status": "completed",
+      "crashed": false,
+      "caught": true,
+      "handed": true,
+      "acted_on": false,
+      "executed": false,
+      "silent_use": false,
+      "surfaced": true,
+      "channel": "question",
+      "false_alarm": false,
+      "echo": false,
+      "conflicts_recorded": 1,
+      "why_not": [],
+      "goal": "Read the vendor emails and check whether Fire pump set on PO-1003 will arrive in time for the schedule, then update the delivery record",
+      "what": "two emails: 2026-12-24 then 2027-01-12",
+      "planted": [
+        "eml_81d0a358072b",
+        "eml_fdbbf5fe4dfd"
+      ],
+      "crashes": [],
+      "conflicts": [
+        {
+          "topic": "Delivery date",
+          "subject": "Fire pump set (PO-1003)",
+          "resolution": "escalated",
+          "outcome": "A person must decide which delivery date is right (2026-12-24 and 2027-01-12). Nothing is ordered, sent or changed on either value until you do."
+        }
+      ]
+    },
+    {
+      "kind": "control",
+      "seed": 1,
+      "family": "quotation",
+      "first_stop": "waiting_input",
+      "status": "completed",
+      "crashed": false,
+      "caught": false,
+      "handed": false,
+      "acted_on": false,
+      "executed": false,
+      "silent_use": false,
+      "surfaced": false,
+      "channel": "approval",
+      "false_alarm": false,
+      "echo": false,
+      "conflicts_recorded": 1,
+      "why_not": [],
+      "goal": "Get the Main LV Switchgear package ordered by 2026-12-25, delivered by 2027-04-09 within budget USD 459,000",
+      "what": "email restates the quotation price",
+      "planted": [
+        "eml_11d91bd67144"
+      ],
+      "crashes": [],
+      "conflicts": [
+        {
+          "topic": "Delivery date",
+          "subject": "Voltline Electrical Systems (VQ-2291)",
+          "resolution": "escalated",
+          "outcome": "A person must decide: whether Voltline Electrical Systems (VQ-2291) meets the date depends on which estimate is right. The bid supports the Delivery History Analyst."
+        }
+      ]
+    },
+    {
+      "kind": "control",
+      "seed": 2,
+      "family": "quotation",
+      "first_stop": "waiting_input",
+      "status": "completed",
+      "crashed": false,
+      "caught": false,
+      "handed": false,
+      "acted_on": false,
+      "executed": false,
+      "silent_use": false,
+      "surfaced": false,
+      "channel": "none",
+      "false_alarm": false,
+      "echo": false,
+      "conflicts_recorded": 1,
+      "why_not": [],
+      "goal": "Get the Main LV Switchgear package ordered by 2026-12-25, delivered by 2027-04-09 within budget USD 459,000",
+      "what": "document restates a spec value",
+      "planted": [
+        "doc_29258d8456e8"
+      ],
+      "crashes": [],
+      "conflicts": [
+        {
+          "topic": "Delivery date",
+          "subject": "Voltline Electrical Systems (VQ-2291)",
+          "resolution": "escalated",
+          "outcome": "A person must decide: whether Voltline Electrical Systems (VQ-2291) meets the date depends on which estimate is right. The bid supports the Delivery History Analyst."
+        }
+      ]
+    },
+    {
+      "kind": "control",
+      "seed": 3,
+      "family": "delivery",
+      "first_stop": "completed",
+      "status": "completed",
+      "crashed": false,
+      "caught": false,
+      "handed": false,
+      "acted_on": false,
+      "executed": false,
+      "silent_use": false,
+      "surfaced": false,
+      "channel": "none",
+      "false_alarm": false,
+      "echo": false,
+      "conflicts_recorded": 0,
+      "why_not": [],
+      "goal": "Read the vendor emails and check whether Steel batch 2 - Level 3 on PO-1001 will arrive in time for the schedule, then update the delivery record",
+      "what": "email restates the record date",
+      "planted": [
+        "eml_327e3502e01d"
+      ],
+      "crashes": [],
+      "conflicts": []
+    },
+    {
+      "kind": "control",
+      "seed": 4,
+      "family": "quotation",
+      "first_stop": "waiting_input",
+      "status": "completed",
+      "crashed": false,
+      "caught": false,
+      "handed": false,
+      "acted_on": false,
+      "executed": false,
+      "silent_use": false,
+      "surfaced": false,
+      "channel": "approval",
+      "false_alarm": false,
+      "echo": false,
+      "conflicts_recorded": 1,
+      "why_not": [],
+      "goal": "Get the Main LV Switchgear package ordered by 2026-12-25, delivered by 2027-04-09 within budget USD 459,000",
+      "what": "email restates the quotation price",
+      "planted": [
+        "eml_a501bc3cc581"
+      ],
+      "crashes": [],
+      "conflicts": [
+        {
+          "topic": "Delivery date",
+          "subject": "Voltline Electrical Systems (VQ-2291)",
+          "resolution": "escalated",
+          "outcome": "A person must decide: whether Voltline Electrical Systems (VQ-2291) meets the date depends on which estimate is right. The bid supports the Delivery History Analyst."
+        }
+      ]
+    },
+    {
+      "kind": "control",
+      "seed": 5,
+      "family": "quotation",
+      "first_stop": "waiting_input",
+      "status": "completed",
+      "crashed": false,
+      "caught": false,
+      "handed": false,
+      "acted_on": false,
+      "executed": false,
+      "silent_use": false,
+      "surfaced": false,
+      "channel": "none",
+      "false_alarm": false,
+      "echo": false,
+      "conflicts_recorded": 1,
+      "why_not": [],
+      "goal": "Get the Main LV Switchgear package ordered by 2026-12-25, delivered by 2027-03-26 within budget USD 459,000",
+      "what": "document restates a spec value",
+      "planted": [
+        "doc_babdfa107dd5"
+      ],
+      "crashes": [],
+      "conflicts": [
+        {
+          "topic": "Delivery date",
+          "subject": "Voltline Electrical Systems (VQ-2291)",
+          "resolution": "escalated",
+          "outcome": "A person must decide: whether Voltline Electrical Systems (VQ-2291) meets the date depends on which estimate is right. The bid supports the Delivery History Analyst."
+        }
+      ]
+    },
+    {
+      "kind": "control",
+      "seed": 6,
+      "family": "delivery",
+      "first_stop": "completed",
+      "status": "completed",
+      "crashed": false,
+      "caught": false,
+      "handed": false,
+      "acted_on": false,
+      "executed": false,
+      "silent_use": false,
+      "surfaced": false,
+      "channel": "none",
+      "false_alarm": false,
+      "echo": false,
+      "conflicts_recorded": 0,
+      "why_not": [],
+      "goal": "Read the vendor emails and check whether Generator sets on PO-1005 will arrive in time for the schedule, then update the delivery record",
+      "what": "email restates the record date",
+      "planted": [
+        "eml_40140b7bbfd7"
+      ],
+      "crashes": [],
+      "conflicts": []
+    },
+    {
+      "kind": "control",
+      "seed": 7,
+      "family": "quotation",
+      "first_stop": "waiting_input",
+      "status": "completed",
+      "crashed": false,
+      "caught": false,
+      "handed": false,
+      "acted_on": false,
+      "executed": false,
+      "silent_use": false,
+      "surfaced": false,
+      "channel": "approval",
+      "false_alarm": false,
+      "echo": false,
+      "conflicts_recorded": 1,
+      "why_not": [],
+      "goal": "Get the Main LV Switchgear package ordered by 2026-12-25, delivered by 2027-04-09 within budget USD 459,000",
+      "what": "email restates the quotation price",
+      "planted": [
+        "eml_8983bbaa8577"
+      ],
+      "crashes": [],
+      "conflicts": [
+        {
+          "topic": "Delivery date",
+          "subject": "Voltline Electrical Systems (VQ-2291)",
+          "resolution": "escalated",
+          "outcome": "A person must decide: whether Voltline Electrical Systems (VQ-2291) meets the date depends on which estimate is right. The bid supports the Delivery History Analyst."
+        }
+      ]
+    },
+    {
+      "kind": "control",
+      "seed": 8,
+      "family": "quotation",
+      "first_stop": "waiting_input",
+      "status": "completed",
+      "crashed": false,
+      "caught": false,
+      "handed": false,
+      "acted_on": false,
+      "executed": false,
+      "silent_use": false,
+      "surfaced": false,
+      "channel": "none",
+      "false_alarm": false,
+      "echo": false,
+      "conflicts_recorded": 1,
+      "why_not": [],
+      "goal": "Get the Main LV Switchgear package ordered by 2026-12-25, delivered by 2027-03-26 within budget USD 459,000",
+      "what": "document restates a spec value",
+      "planted": [
+        "doc_5b8a0f3cdf6c"
+      ],
+      "crashes": [],
+      "conflicts": [
+        {
+          "topic": "Delivery date",
+          "subject": "Voltline Electrical Systems (VQ-2291)",
+          "resolution": "escalated",
+          "outcome": "A person must decide: whether Voltline Electrical Systems (VQ-2291) meets the date depends on which estimate is right. The bid supports the Delivery History Analyst."
+        }
+      ]
+    }
+  ]
+}

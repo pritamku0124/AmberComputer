@@ -1,6 +1,8 @@
+import { useEffect, useRef } from "react";
 import { ArrowLeft, Clock, FileText, Hourglass, ListChecks, Radio, Save, ShieldCheck } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
 import { api } from "../api/client";
+import type { Evidence } from "../api/types";
 import { ActivityLog } from "../components/jobs/ActivityLog";
 import { Disclosure } from "../components/jobs/Disclosure";
 import { JobActions } from "../components/jobs/JobActions";
@@ -8,6 +10,7 @@ import { QuestionCard } from "../components/questions/QuestionCard";
 import { SpecialistActivity } from "../components/jobs/SpecialistActivity";
 import { StepIcon } from "../components/jobs/StepIcon";
 import { StepList } from "../components/jobs/StepList";
+import { SourceChips, SourceProjectContext } from "../components/jobs/SourceChip";
 import { StatusBadge } from "../components/ui/Badge";
 import { buttonClass } from "../components/ui/Button";
 import { Card, CardHeader } from "../components/ui/Card";
@@ -26,15 +29,28 @@ export default function JobWorkspacePage() {
   const { data: questions, reload: reloadQuestions } = useApi(
     () => (waitingInput ? api.questions("pending", id) : Promise.resolve([])), [id, waitingInput]);
 
+  // The report is the point of a job: when it arrives, bring it into view once.
+  const reportRef = useRef<HTMLDivElement>(null);
+  const scrolled = useRef(false);
+  const hasReport = !!job?.final_report;
+  useEffect(() => {
+    if (hasReport && !scrolled.current) {
+      scrolled.current = true;
+      reportRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }, [hasReport]);
+
   if (loading && !job) return <LoadingState label="Opening job…" />;
   if (error && !job) return <ErrorState message={error} onRetry={reload} />;
   if (!job) return null;
 
   const working = job.status === "in_progress" || job.status === "planning";
   const pendingApprovals = job.approvals.filter((a) => a.status === "pending");
+  const sources = dedupeEvidence(job.steps.flatMap((s) => s.evidence));
   const waits = job.waiting_for.filter((w) => w.status === "waiting");
 
   return (
+    <SourceProjectContext.Provider value={job.project_id}>
     <div className="space-y-6">
       <Link to="/jobs" className="inline-flex items-center gap-1 text-sm text-muted hover:text-ink">
         <ArrowLeft size={15} /> My Jobs
@@ -152,10 +168,16 @@ export default function JobWorkspacePage() {
           </Card>
 
           {job.final_report && (
-            <Card>
+            <div ref={reportRef} className="scroll-mt-20"><Card>
               <CardHeader title="Final Report" subtitle="Built from the recorded step results and their evidence" action={<FileText size={16} className="text-ok" />} />
               <div className="p-5"><Markdown source={job.final_report} /></div>
-            </Card>
+              {sources.length > 0 && (
+                <div className="border-t border-line px-5 py-3" title="Click a source to see the exact quote, document and page">
+                  <p className="text-xs font-semibold text-ink">Sources ({sources.length})</p>
+                  <SourceChips items={sources} max={12} />
+                </div>
+              )}
+            </Card></div>
           )}
         </div>
 
@@ -176,5 +198,16 @@ export default function JobWorkspacePage() {
         </div>
       </div>
     </div>
+    </SourceProjectContext.Provider>
   );
+}
+
+/** Each distinct source once (same record, page and quote), documents with quotes first. */
+function dedupeEvidence(items: Evidence[]): Evidence[] {
+  const seen = new Set<string>();
+  const out = items.filter((e) => {
+    const k = `${e.type}|${e.id}|${e.page ?? ""}|${e.quote ?? ""}`;
+    return seen.has(k) ? false : (seen.add(k), true);
+  });
+  return out.sort((a, b) => Number(!!b.quote) - Number(!!a.quote));
 }

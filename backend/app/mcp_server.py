@@ -43,7 +43,9 @@ server = FastMCP(
         "it plans the work, uses specialist agents and tools, and saves progress so it survives restarts. "
         "Poll get_job_status (use wait_seconds) until the job finishes or needs_human is true. "
         "Irreversible actions (e.g. emailing a vendor) wait for approval: show list_pending_approvals to a person "
-        "and only call decide_approval with the person's decision - never approve on your own. "
+        "and only call decide_approval with the person's decision and the approver token the person gave you "
+        "(approver_token) - never approve on your own. The server decides who the approver is; without the token "
+        "the call is refused with an error code. "
         "When Amber is not sure enough it asks a question instead of guessing: show list_questions to a person "
         "and pass their answer to answer_question. "
         "get_job_report returns the final report with evidence. Every tool returns the same envelope."
@@ -104,8 +106,11 @@ def _status_result(db: Session, job: Job) -> tuple[dict, bool]:
         "steps": [{"order": s.order_index + 1, "title": s.title, "status": s.status, "specialist": s.specialist,
                    "summary": s.result_summary} for s in steps],
     }
-    # A step can also finish but say a person is needed (missing data, step budget used up).
-    flagged = any(((s.result_data or {}).get("data") or {}).get("needs_human") for s in steps)
+    # A step can also finish but say a person is needed (missing data, step budget used up). That note does not
+    # stop the job, so it is raised once the job has finished: a job still running or waiting for a vendor is
+    # not waiting for a person.
+    flagged = job.status == "completed" and any(
+        ((s.result_data or {}).get("data") or {}).get("needs_human") for s in steps)
     return result, job.status in NEEDS_HUMAN_STATUSES or bool(pending) or flagged
 
 
@@ -220,18 +225,36 @@ async def decide_approval(
                                                             "(is_irreversible=true), confirming the person "
                                                             "understood it cannot be undone")] = False,
     note: Annotated[str | None, Field(description="Optional note recorded with the decision", max_length=1000)] = None,
+    approver_token: Annotated[str | None, Field(description="The approver's secret token (AMBER_APPROVER_TOKEN "
+                                                            "on the server), given to you by the PERSON. Without "
+                                                            "it the decision is refused", max_length=200)] = None,
 ) -> AgentEnvelope:
-    """Record a person's decision on a pending action. Only call this with a decision a person actually made.
+    """Record a person's decision on a pending action. Only call this with a decision a person actually made,
+    and the approver token that person gave you: the server, not the client, decides who the approver is, so a
+    client that submitted a job cannot approve it on its own. Refusals come back with ok=false and a stable
+    result.error.code (approver_not_configured, approver_token_required, approver_token_invalid).
     An approved action is then performed by the job itself, exactly once; a decision cannot be changed later."""
-    from app.services.approvals import decide_and_continue
+    from app.services.approvals import ApproverError, authorize_approver, decide_and_continue
 
     trace = uuid.uuid4().hex[:12]
+
+    def refuse(e: ApproverError) -> None:
+        with SessionLocal() as db:  # a refused attempt is part of the audit trail
+            _log(db, trace, f"decide_approval REFUSED ({e.code})", detail=approval_id)
+
+    try:
+        approver = authorize_approver("mcp", approver_token)
+    except ApproverError as e:
+        await _in_thread(refuse, e)
+        return AgentEnvelope(ok=False, message=str(e), result={"error": {"code": e.code, "message": str(e)}},
+                             needs_human=True, trace_id=trace)
 
     def work() -> tuple[dict, bool]:
         with SessionLocal() as db:
             view, resumed = decide_and_continue(db, approval_id, decision, note=note,
-                                                confirm_irreversible=confirm_irreversible, user_id="mcp-client")
-            _log(db, trace, f"decide_approval ({decision})", job_id=view["job_id"], detail=view["title"])
+                                                confirm_irreversible=confirm_irreversible, user_id=approver,
+                                                via="mcp")
+            _log(db, trace, f"decide_approval ({decision}) as {approver}", job_id=view["job_id"], detail=view["title"])
             return view, resumed
 
     view, resumed = await _in_thread(work)

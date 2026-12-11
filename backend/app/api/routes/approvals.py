@@ -1,13 +1,14 @@
 from typing import Literal
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, Header, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.models import ApprovalRequest
-from app.services.approvals import DecisionError, approval_view, decide_and_continue
+from app.services.approvals import (ApproverError, DecisionError, approval_view, authorize_approver,
+                                    decide_and_continue)
 
 router = APIRouter(prefix="/approvals", tags=["approvals"])
 
@@ -41,10 +42,19 @@ class Decision(BaseModel):
 
 
 @router.post("/{approval_id}/decision")
-def decide_approval(approval_id: str, body: Decision, db: Session = Depends(get_db)) -> dict:
+def decide_approval(approval_id: str, body: Decision, db: Session = Depends(get_db),
+                    x_approver_token: str | None = Header(default=None)) -> dict:
+    """The web UI. The decision is recorded under the server-configured approver name (AMBER_APPROVER).
+    With AMBER_APPROVER_TOKEN set, the request must carry it in X-Approver-Token (401 otherwise, nothing decided).
+    With no token set (local demo), the local user is the approver."""
+    try:
+        approver = authorize_approver("web", x_approver_token)
+    except ApproverError as e:
+        raise HTTPException(401, str(e), headers={"X-Approver-Error": e.code}) from e
     try:
         view, resumed = decide_and_continue(db, approval_id, body.decision, note=body.note,
-                                            confirm_irreversible=body.confirm_irreversible, user_id="usr_demo")
+                                            confirm_irreversible=body.confirm_irreversible,
+                                            user_id=approver, via="web")
     except LookupError as e:
         raise HTTPException(404, str(e)) from e
     except DecisionError as e:

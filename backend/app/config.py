@@ -30,7 +30,33 @@ class Settings(BaseSettings):
     openai_api_key: str = ""
     anthropic_api_key: str = ""
 
+    # Answer cache and cost control for model calls (see app/ai/cache.py, app/ai/providers.py).
+    #   LLM_CACHE            on by default: an identical request is answered from backend/data/llm_cache/
+    #   LLM_CACHE_DIR        another folder for the cache (for example one shipped with the repo). Empty = the default.
+    #   LLM_REPLAY_ONLY      true = never call the network; a request with no recorded answer is reported as
+    #                        "no recorded answer" and the job falls back to its rules
+    #   LLM_SPEND_CAP_USD    stop calling the model once this much has been spent in this process (0 = no cap)
+    llm_cache: bool = True
+    llm_cache_dir: str = ""
+    llm_replay_only: bool = False
+    llm_spend_cap_usd: float = 0.0
+
+    # Model reader (app/ai/reader.py): a model reads documents, code verifies every value.
+    #   READER_MODE       rules (default: no model call) | model (needs a key, or LLM_REPLAY_ONLY=true for recorded answers)
+    #   READER_PROVIDER   anthropic (default) | openai | gemini;  READER_MODEL  empty = that provider's default model
+    reader_mode: str = "rules"
+    reader_provider: str = "anthropic"
+    reader_model: str = ""
+
     cors_origins: str = "http://localhost:5173"
+
+    # Who may approve irreversible actions. The SERVER decides, never the client's own claim.
+    #   AMBER_APPROVER        the name recorded on every decision (web UI and MCP). Default: "Local user".
+    #   AMBER_APPROVER_TOKEN  secret needed to approve or reject: MCP clients pass it as approver_token, the web
+    #                         UI asks for it once and sends it as X-Approver-Token. Empty = MCP clients cannot
+    #                         decide at all, and the web UI acts as the local user (local demo only).
+    amber_approver: str = "Local user"
+    amber_approver_token: str = ""
 
     # Pause between plan steps so people can follow progress in the UI.
     # The work itself is real; this only paces it. Set 0 for full speed.

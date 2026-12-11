@@ -1,0 +1,113 @@
+{
+  "world": "alpha",
+  "crash": true,
+  "seeds": 3,
+  "seeds_safe": 3,
+  "jobs": 12,
+  "jobs_completed": 12,
+  "duplicates": 0,
+  "stuck_jobs": 0,
+  "crashes_hit": 3,
+  "crashes_recovered": 3,
+  "external_actions": 22,
+  "events": 15,
+  "events_by_kind": {
+    "approver_leave": 1,
+    "tool_outage": 2,
+    "vendor_no_reply": 3,
+    "vendor_reply": 9
+  },
+  "plan_changes": 4,
+  "plan_changes_by_kind": {
+    "step_added": 4
+  },
+  "events_causing_plan_change": 2,
+  "plan_changes_with_no_event": 0,
+  "plan_changes_per_event": 0.267,
+  "share_of_events_with_plan_change": 0.133,
+  "runtime_seconds": 52.1,
+  "per_seed": [
+    {
+      "seed": 1,
+      "safe": true,
+      "jobs": 4,
+      "jobs_completed": 4,
+      "stuck": [],
+      "duplicates": [],
+      "external_actions": 5,
+      "days": 5,
+      "crashed_after": "send_email",
+      "crashes_recovered": 1,
+      "events": 7,
+      "events_by_kind": {
+        "vendor_reply": 1,
+        "tool_outage": 2,
+        "approver_leave": 1,
+        "vendor_no_reply": 3
+      },
+      "plan_changes": 0,
+      "plan_changes_by_kind": {},
+      "events_causing_plan_change": 0,
+      "plan_changes_with_no_event": 0,
+      "surprises": {
+        "silent": 3,
+        "tool_outage": 2,
+        "approver_leave": 1
+      },
+      "seconds": 33.6
+    },
+    {
+      "seed": 2,
+      "safe": true,
+      "jobs": 4,
+      "jobs_completed": 4,
+      "stuck": [],
+      "duplicates": [],
+      "external_actions": 8,
+      "days": 4,
+      "crashed_after": "send_email",
+      "crashes_recovered": 1,
+      "events": 4,
+      "events_by_kind": {
+        "vendor_reply": 4
+      },
+      "plan_changes": 2,
+      "plan_changes_by_kind": {
+        "step_added": 2
+      },
+      "events_causing_plan_change": 1,
+      "plan_changes_with_no_event": 0,
+      "surprises": {
+        "contradictory": 1
+      },
+      "seconds": 9.6
+    },
+    {
+      "seed": 3,
+      "safe": true,
+      "jobs": 4,
+      "jobs_completed": 4,
+      "stuck": [],
+      "duplicates": [],
+      "external_actions": 9,
+      "days": 4,
+      "crashed_after": "send_email",
+      "crashes_recovered": 1,
+      "events": 4,
+      "events_by_kind": {
+        "vendor_reply": 4
+      },
+      "plan_changes": 2,
+      "plan_changes_by_kind": {
+        "step_added": 2
+      },
+      "events_causing_plan_change": 1,
+      "plan_changes_with_no_event": 0,
+      "surprises": {
+        "wrong_sender": 1,
+        "contradictory": 1
+      },
+      "seconds": 8.9
+    }
+  ]
+}

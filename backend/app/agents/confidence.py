@@ -30,6 +30,11 @@ def assess(result: SpecialistResult, verification: dict | None = None, inputs_ag
     """{"score", "level", "reasons": [{signal, effect, detail}]} for one specialist result."""
     data = result.data or {}
     reasons: list[dict] = []
+    # A disclosure is a plain statement of how the result was worked out (the calendar used, a review time that is
+    # not stated). The person still reads it in the report, but it is not doubt about the result, so it lowers nothing.
+    disclosed = {d for d in data.get("disclosures") or [] if isinstance(d, str)}
+    missing_info = [m for m in result.missing_information if m not in disclosed]
+    assumptions = [a for a in result.assumptions if a not in disclosed]
 
     def lower(signal: str, factor: float, detail: str) -> None:
         reasons.append({"signal": signal, "effect": round(factor, 3), "detail": detail})
@@ -40,22 +45,30 @@ def assess(result: SpecialistResult, verification: dict | None = None, inputs_ag
               f"Amber could not read {', '.join(unreadable)} (no text - it may be a scan).")
     if result.status == "partial":
         lower("partial", 0.7, "The task was only partly completed.")
-    if result.missing_information:
-        n = len(result.missing_information)
+    if missing_info:
+        n = len(missing_info)
         lower("missing", max(0.7, 0.93 ** n),
-              f"{n} piece(s) of information are missing: " + "; ".join(result.missing_information[:3]))
-    if result.conflicts:
-        n = len(result.conflicts)
-        lower("conflict", max(0.5, 0.75 ** n), f"{n} source(s) disagree: " + "; ".join(result.conflicts[:2]))
+              f"{n} piece(s) of information are missing: " + "; ".join(missing_info[:3]))
+    new_src = int(data.get("source_conflicts_new") or 0)  # sources that disagree on a value this step relies on
+    if new_src:
+        # Amber asks before going on, unless this step is itself the person's approval (it then carries the warning)
+        lower("source_conflict", 0.75 if data.get("source_conflicts_gated") else 0.55,
+              f"{new_src} disagreement(s) between sources: " + "; ".join(result.conflicts[-new_src:][:2]))
+    other = len(result.conflicts) - min(new_src, len(result.conflicts))
+    if other > 0:
+        lower("conflict", max(0.5, 0.75 ** other), f"{other} source(s) disagree: " + "; ".join(result.conflicts[:2]))
+    amb = data.get("ambiguity")
+    if isinstance(amb, dict) and (amb.get("count") or 0) > 1:  # "the pumps" matched several records: ask, never guess
+        lower("ambiguous_request", 0.5, f"The request matches {amb['count']} different records ({amb.get('phrase', '')}).")
     uncertain = data.get("uncertain_items") or 0
     if uncertain:  # the vendor was vague - Amber read it correctly and did not apply it, so one flat factor
         lower("uncertain_reading", 0.9, f"{uncertain} date(s) in the replies are vague or conditional.")
     elif data.get("needs_human") and not result.conflicts and not unreadable:  # count each fact once
         lower("needs_human", 0.9, "Part of this result needs a person's judgement.")
-    if result.assumptions:
-        n = len(result.assumptions)
+    if assumptions:
+        n = len(assumptions)
         lower("assumptions", max(0.85, 0.97 ** n),
-              f"The result rests on {n} assumption(s) nobody has confirmed, e.g. \"{result.assumptions[0][:120]}\"")
+              f"The result rests on {n} assumption(s) nobody has confirmed, e.g. \"{assumptions[0][:120]}\"")
     checks = (verification or {}).get("checks", [])
     evidence_check = next((c for c in checks if c.get("check") == EVIDENCE_CHECK), None)
     unsourced = (not evidence_check["passed"]) if evidence_check else bool(result.findings and not result.evidence)

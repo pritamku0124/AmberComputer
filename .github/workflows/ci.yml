@@ -1,0 +1,83 @@
+# Continuous integration: backend tests (offline, no model key) and the frontend checks.
+# Runs on every push and pull request. Nothing here needs a secret: the tests use fake model providers, and the
+# project's pytest.ini already leaves out tests marked `live` (they call a real model and cost money).
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: backend tests (python 3.12)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      # No key, no network: any code path that tried to call a model would fall back to the rules.
+      LLM_PROVIDER: demo
+      GEMINI_API_KEY: ""
+      OPENAI_API_KEY: ""
+      ANTHROPIC_API_KEY: ""
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          cache-dependency-glob: |
+            backend/requirements*.txt
+            backend/constraints.txt
+
+      # The project has no pyproject.toml: README.md and setup.sh require Python 3.12 or newer, so CI uses 3.12.
+      - name: Create the environment
+        run: uv venv --python 3.12 .venv
+
+      # Same pins the setup scripts use (constraints.txt). pywin32 in that file is only a pin, so it is not
+      # installed on Linux.
+      - name: Install packages
+        run: uv pip install --python .venv/bin/python -r requirements.txt -r requirements-dev.txt -c constraints.txt
+
+      # pytest.ini carries -m "not live", so tests that call a real model are deselected here too.
+      # Stated again on the command line so the rule cannot be lost by a config change.
+      - name: Run the tests
+        run: .venv/bin/python -m pytest -q -m "not live"
+
+  frontend:
+    name: frontend (typecheck, unit tests, build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      # The frontend ships package-lock.json only, so `npm ci` installs exactly those versions.
+      # (pnpm would ignore that lockfile and resolve new versions; converting it is a separate decision.)
+      - name: Install packages
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Build
+        run: npm run build

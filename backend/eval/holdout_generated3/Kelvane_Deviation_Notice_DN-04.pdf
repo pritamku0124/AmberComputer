@@ -1,0 +1,61 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [4 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 5 0 R >>
+endobj
+5 0 obj
+<< /Length 2308 >>
+stream
+BT /F1 9.5 Tf 0.0 g 50 792.0 Td (KELVANE POWER SYSTEMS FZE) Tj ET
+BT /F1 9.5 Tf 0.0 g 50 779.6 Td (Jebel Ali Free Zone, Dubai, UAE \(fictional\)   Tel +971 4 555 0191) Tj ET
+BT /F1 9.5 Tf 0.0 g 50 767.3 Td () Tj ET
+BT /F1 9.5 Tf 0.0 g 50 754.9 Td (DEVIATION NOTICE DN-04) Tj ET
+BT /F1 9.5 Tf 0.0 g 50 742.6 Td (Date: 06/03/2028) Tj ET
+BT /F1 9.5 Tf 0.0 g 50 730.2 Td (Purchase order: PO-D4102, UPS-S1 for signalling, SCADA and communications rooms, Station D-07) Tj ET
+BT /F1 9.5 Tf 0.0 g 50 717.9 Td (To: Tariq Al-Mansour, Senior Project Engineer \(MEP\)) Tj ET
+BT /F1 9.5 Tf 0.0 g 50 705.5 Td () Tj ET
+BT /F1 9.5 Tf 0.0 g 50 693.2 Td (1. Description of deviation) Tj ET
+BT /F1 9.5 Tf 0.0 g 50 680.8 Td (Because of a component allocation at our module supplier, the three UPS power modules will be supplied) Tj ET
+BT /F1 9.5 Tf 0.0 g 50 668.5 Td (as type KPM-60 series B \(fictional\) instead of type KPM-60 series A.) Tj ET
+BT /F1 9.5 Tf 0.0 g 50 656.1 Td () Tj ET
+BT /F1 9.5 Tf 0.0 g 50 643.8 Td (2. Comparison) Tj ET
+BT /F1 9.5 Tf 0.0 g 50 631.4 Td (Parameter | Ordered \(series A\) | Offered \(series B\)) Tj ET
+BT /F1 9.5 Tf 0.0 g 50 619.1 Td (Module rating | 60 kVA | 60 kVA) Tj ET
+BT /F1 9.5 Tf 0.0 g 50 606.7 Td (Output power factor | 0.9 | 0.8) Tj ET
+BT /F1 9.5 Tf 0.0 g 50 594.4 Td (Number of modules | 3 | 3) Tj ET
+BT /F1 9.5 Tf 0.0 g 50 582.0 Td (Configuration | N+1 | N+1) Tj ET
+BT /F1 9.5 Tf 0.0 g 50 569.7 Td (Battery cabinets and autonomy | unchanged | unchanged) Tj ET
+BT /F1 9.5 Tf 0.0 g 50 557.3 Td (Footprint and weight | unchanged | unchanged) Tj ET
+BT /F1 9.5 Tf 0.0 g 50 545.0 Td () Tj ET
+BT /F1 9.5 Tf 0.0 g 50 532.6 Td (3. Impact) Tj ET
+BT /F1 9.5 Tf 0.0 g 50 520.3 Td (The kVA rating, number of modules, footprint and battery are unchanged. No impact on the project. No) Tj ET
+BT /F1 9.5 Tf 0.0 g 50 507.9 Td (change to price or delivery date \(30/03/2028\).) Tj ET
+BT /F1 9.5 Tf 0.0 g 50 495.6 Td () Tj ET
+BT /F1 9.5 Tf 0.0 g 50 483.2 Td (4. Action requested) Tj ET
+BT /F1 9.5 Tf 0.0 g 50 470.9 Td (Please countersign and return this notice by 10/03/2028 so we can hold the 30/03/2028 delivery.) Tj ET
+BT /F1 9.5 Tf 0.0 g 50 458.5 Td () Tj ET
+BT /F1 9.5 Tf 0.0 g 50 446.2 Td (Elena Morozova) Tj ET
+BT /F1 9.5 Tf 0.0 g 50 433.8 Td (Project Manager, Kelvane Power Systems FZE) Tj ET
+endstream
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000212 00000 n 
+0000000338 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+2698
+%%EOF

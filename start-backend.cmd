@@ -21,5 +21,6 @@ rem --- Pre-start checks (packages, blocked DLLs, port 8000, AI setup) ---
 
 echo [Amber] Starting backend on http://localhost:8000  (press Ctrl+C to stop)
 rem --http h11      : pure-Python HTTP handling (no compiled speed-up to be blocked)
-rem --reload-dir app: watch only our code for changes, not the thousands of files in .venv
-".venv\Scripts\python.exe" -m uvicorn app.main:app --reload --reload-dir app --http h11 --port 8000 --timeout-graceful-shutdown 3
+rem Auto-reload is OFF: it restarts the server (and its job worker) on every file save and can interrupt a running job.
+rem For development, add:  --reload --reload-dir app     (right after "app.main:app")
+".venv\Scripts\python.exe" -m uvicorn app.main:app --http h11 --port 8000 --timeout-graceful-shutdown 3

@@ -32,6 +32,7 @@ class ToolSpec:
 
 
 TOOLS: dict[str, ToolSpec] = {}
+CURRENT_EXECUTION = "current_execution_id"  # key in `db.info`: the ToolExecution row that is running right now
 
 
 def tool(name: str, description: str, category: str, *, is_external: bool = False, is_simulated: bool = False):
@@ -83,6 +84,7 @@ class ToolRunner:
                 execution = prior
                 execution.attempt += 1
                 execution.status, execution.error, execution.started_at = "running", None, utcnow()
+                execution.input = {k: v for k, v in args.items()}  # what THIS attempt will run, not the first one
             else:
                 execution = None
         else:
@@ -97,6 +99,9 @@ class ToolRunner:
             self.db.add(execution)
         self.db.flush()
 
+        # The tool function can ask "which call am I?" (see approvals.guard_tool_execution): identity, never content.
+        outer = self.db.info.get(CURRENT_EXECUTION)
+        self.db.info[CURRENT_EXECUTION] = execution.id
         try:
             if faults.take(name):  # demo fault injection - lets us prove retries are safe
                 raise RuntimeError("Simulated failure: the service did not respond (injected for testing)")
@@ -109,6 +114,11 @@ class ToolRunner:
                          error_details=str(exc), is_simulated=spec.is_simulated)
             self.db.flush()
             raise ToolError(f"{name}: {exc}") from exc
+        finally:
+            if outer is None:
+                self.db.info.pop(CURRENT_EXECUTION, None)
+            else:
+                self.db.info[CURRENT_EXECUTION] = outer
 
         execution.output, execution.status, execution.finished_at = output, "success", utcnow()
         self.calls.append(execution)

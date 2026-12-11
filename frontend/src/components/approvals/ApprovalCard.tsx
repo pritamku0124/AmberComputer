@@ -1,7 +1,7 @@
-import { AlertTriangle, Check, FolderKanban, Mail, PencilLine, ShoppingCart, Target, X } from "lucide-react";
+import { AlertTriangle, Check, FolderKanban, KeyRound, Mail, PencilLine, ShoppingCart, Target, X } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { api } from "../../api/client";
+import { ApiError, api, approverToken } from "../../api/client";
 import type { Approval } from "../../api/types";
 import { formatDateTime, timeAgo } from "../../lib/format";
 import { EvidenceList } from "../jobs/StepList";
@@ -79,17 +79,34 @@ export function ApprovalCard({ a, onDecided }: { a: Approval; onDecided: () => v
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Set when the server needs the approver token: holds the decision to retry once it is entered.
+  const [tokenFor, setTokenFor] = useState<"approve" | "reject" | null>(null);
+  const [token, setToken] = useState("");
 
   const send = async (decision: "approve" | "reject") => {
     setBusy(true);
     setError(null);
     try {
       await api.decide(a.id, { decision, note: note || undefined, confirm_irreversible: decision === "approve" && understood });
+      setTokenFor(null);
       onDecided();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Could not save your decision");
+      if (e instanceof ApiError && e.status === 401) {
+        if (approverToken.get()) setError(e.message); // a stored token was wrong: say so, ask again
+        approverToken.set("");
+        setTokenFor(decision);
+      } else {
+        setError(e instanceof Error ? e.message : "Could not save your decision");
+      }
       setBusy(false);
     }
+  };
+
+  const sendWithToken = () => {
+    if (!tokenFor || !token.trim()) return;
+    approverToken.set(token.trim());
+    setToken("");
+    void send(tokenFor);
   };
 
   const Icon = a.action_type === "send_email" ? Mail : a.action_type === "place_purchase_order" ? ShoppingCart : PencilLine;
@@ -179,6 +196,18 @@ export function ApprovalCard({ a, onDecided }: { a: Approval; onDecided: () => v
                 <Button variant="secondary" onClick={() => send("reject")} disabled={busy}><X size={15} /> {busy ? "Saving…" : "Reject"}</Button>
               </div>
             </div>
+          )}
+          {tokenFor && (
+            <form onSubmit={(e) => { e.preventDefault(); sendWithToken(); }}
+                  className="mt-3 flex flex-col gap-2 rounded-lg border border-wait/40 bg-wait/5 p-3 sm:flex-row sm:items-center">
+              <label htmlFor={`t-${a.id}`} className="flex items-center gap-1.5 text-sm font-medium"
+                     title="Set as AMBER_APPROVER_TOKEN on the server. Kept for this tab only.">
+                <KeyRound size={14} /> Approver token
+              </label>
+              <input id={`t-${a.id}`} type="password" autoComplete="off" value={token} onChange={(e) => setToken(e.target.value)}
+                     className="flex-1 rounded-lg border border-line bg-bg p-1.5 text-sm focus:border-accent focus:outline-none" />
+              <Button type="submit" disabled={!token.trim() || busy}>{busy ? "Saving…" : tokenFor === "approve" ? "Approve" : "Reject"}</Button>
+            </form>
           )}
           {error && <p className="mt-2 text-sm text-err">{error}</p>}
         </div>

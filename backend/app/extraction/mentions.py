@@ -19,7 +19,7 @@ from functools import cache
 from pathlib import Path
 
 from app.citations import pages
-from app.extraction.units import find_quantities
+from app.extraction.units import UNIT_PATTERN, find_quantities, find_ranges, to_base
 
 DIMENSION_LABELS = {
     "current": "Current", "voltage": "Voltage", "frequency": "Frequency", "apparent_power": "Rated power",
@@ -89,21 +89,72 @@ def _strip_cues(text: str) -> str:
     return re.sub(r"\s+", " ", out).strip(" :;,.-")
 
 
+def clean_label(text: str) -> str:
+    """A requirement's name, tidied. Only the last table cell counts ('... | Fan motor rating |' -> 'Fan motor
+    rating'), the tail of a previous row is dropped ('wet bulb) Fan motor rating' -> 'Fan motor rating': a closing
+    bracket with no opening one marks where the other row ended), and stray pipes, brackets, bullets and
+    punctuation at either end go."""
+    cells = [c.strip() for c in re.split(r"\s*\|\s*", text or "") if c.strip()]
+    t = cells[-1] if cells else ""
+    depth, cut = 0, -1
+    for i, ch in enumerate(t):  # a ')' that closes nothing belongs to the row before
+        if ch == "(":
+            depth += 1
+        elif ch == ")":
+            if depth == 0:
+                cut = i
+            else:
+                depth -= 1
+    if cut >= 0:
+        t = t[cut + 1:]
+    t = re.sub(r"\([^)]*$", " ", t)  # an opening bracket that never closes (its content was cut off)
+    t = re.sub(r"^[\s:;,.\-\u2013\u2014|/\\*\u2022\u25aa\u25cf)\]]+|[\s:;,.\-\u2013\u2014|/\\(\[]+$", "", t)
+    t = re.sub(r"^\(?(?:[a-z]|\d{1,2})\)\s+", "", t)  # '(a)' / '2)' list marks
+    t = re.sub(r"^\d+(?:\.\d+)*[.)]?\s+", "", t)  # clause numbers: '2.1 Fan motor rating' 
+    t = re.sub(r"(?:\s+(?:shall|shall\s+be|must|must\s+be|should|should\s+be|will\s+be|is|are|to\s+be|of|at|for))+$", "", t,
+               flags=re.I)  # a label does not end on 'shall be', 'must be', 'is' ...
+    return re.sub(r"\s+", " ", t).strip(" :;,.-|")
+
+
 def _label(text: str) -> str:
     """Last few meaningful words before the value, e.g. 'Main busbar'."""
-    cleaned = _strip_cues(text)
+    cleaned = clean_label(_strip_cues(text))
     tokens = cleaned.split()
-    return " ".join(tokens[-6:]).strip(" :;,.-")
+    return clean_label(" ".join(tokens[-6:]))
+
+
+_ENDS_IN_VALUE = re.compile(rf"\d\s?(?:{UNIT_PATTERN}|%)?\s*\)?$", re.I)
 
 
 def _sentences(page_text: str) -> list[str]:
-    # A short line with no full stop is a heading: it ends there. Long lines are wrapped text and continue.
+    """A short line with no full stop is a heading: it ends there. Long lines are wrapped text and continue.
+    A table row ('A | B | C') is always a statement of its own, and so is a line that follows one that already ended
+    in a value (a new row of a table written without bars)."""
     lines = [ln.strip() for ln in page_text.splitlines() if ln.strip()]
-    joined = ""
+    chunks: list[tuple[str, str]] = []  # ("text", joined lines) or ("row", one table row)
+    joined, prev = "", ""
     for ln in lines:
+        if " | " in ln or ln.endswith("|") or ln.startswith("|"):
+            if joined.strip():
+                chunks.append(("text", joined))
+            joined, prev = "", ln
+            chunks.append(("row", ln.strip("| ").strip()))
+            continue
+        if joined and prev and _ENDS_IN_VALUE.search(prev) and ln[:1].isupper():
+            chunks.append(("text", joined))  # the previous line was a complete value: this is a new item
+            joined = ""
         joined += ln + (". " if len(ln) < 60 and not re.search(r"[.:;,]$", ln) else " ")
-    flat = re.sub(r"\s+", " ", joined).strip()
-    return [s.strip() for s in re.split(r"(?<=[.;!?])\s+(?=[A-Z0-9(\"'])", flat) if s.strip()]
+        prev = ln
+    if joined.strip():
+        chunks.append(("text", joined))
+    out: list[str] = []
+    for kind, body in chunks:
+        if kind == "row":
+            out.append(body)
+            continue
+        flat = re.sub(r"\s+", " ", body).strip()
+        out += [s.strip() for s in re.split(r"(?<=[.;!?])\s+(?=[A-Z0-9(\"'])", flat) if s.strip()]
+    return out
 
 
 def _clauses(sentence: str) -> list[str]:
@@ -114,11 +165,90 @@ def _clean_quote(clause: str) -> str:
     return clause.strip().rstrip(".;,")
 
 
+_NUMU = r"\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?"
+_CELL_OP = r">=|<=|≥|≤|>|<|min\.?|max\.?|minimum|maximum"
+_PMC = r"(?:±|\+\s?/\s?[-\u2212\u2013]|\+\s?[-\u2212\u2013]|plus\s+or\s+minus|plus\s*/\s*minus)"
+_CELL_TOL = rf"{_PMC}\s*(?P<tol>{_NUMU})\s*(?P<tolu>%|percent|per\s*cent|(?:{UNIT_PATTERN}))?"
+_CELL_VALUE = re.compile(
+    rf"(?P<op>{_CELL_OP})?\s*(?P<lo>[-+]?(?:{_NUMU}))(?:\s*(?:-|\u2013|\u2014|to)\s*(?P<hi>{_NUMU}))?"
+    rf"(?:\s?(?P<unit>{UNIT_PATTERN}))?(?:\s*\(?{_CELL_TOL}\)?)?", re.I)
+_CELL_TOL_ONLY = re.compile(rf"\(?{_CELL_TOL}\)?", re.I)
+_CELL_UNIT = re.compile(rf"(?:{UNIT_PATTERN})", re.I)
+_OP_WORD = {">=": "minimum", "≥": "minimum", ">": "minimum", "min": "minimum", "min.": "minimum", "minimum": "minimum",
+            "<=": "maximum", "≤": "maximum", "<": "maximum", "max": "maximum", "max.": "maximum", "maximum": "maximum"}
+_NUMBERING = re.compile(r"^(?:\(?[a-z]\)|\(?\d{1,3}(?:\.\d+)*[.)]?|[-*•])$", re.I)
+
+
+def _table_row(line: str) -> str | None:
+    """A table row as one clause, or None. 'Rated flow | 36.0 | L/s | minimum' (or 'Rated flow | L/s | >= 36.0',
+    'Fan motor rating | 7.5 kW', 'Supply voltage | 415 | V | +/-10%', 'Supply | 400-440 V', 'Total head (m) | 45')
+    becomes 'Rated flow minimum 36.0 L/s'. The label is the cell(s) BEFORE the value, cut at the cell boundary: the
+    neighbouring rows and the pipes never get into it. The value and its unit may sit in one cell or two (either
+    order); a 'minimum'/'maximum' cell, or a >= / <= sign, sets the operator; a tolerance or a band is kept."""
+    if " | " not in line:
+        return None
+    cells = [c.strip() for c in line.split(" | ")]
+    head = ("unit", "units", "value", "requirement")
+    for i in range(1, len(cells)):
+        m = _CELL_VALUE.fullmatch(cells[i])
+        if not m:
+            continue
+        unit, ui = m.group("unit"), None
+        label_unit = False
+        if not unit:
+            for j in (i + 1, i - 1):  # the unit is the next cell (or the one before it)
+                if 0 < j < len(cells) and _CELL_UNIT.fullmatch(cells[j]):
+                    unit, ui = cells[j], j
+                    break
+        if not unit:  # 'Total head (m) | 45': the unit is in the label
+            lm = re.search(rf"\(\s*({UNIT_PATTERN})\s*\)\s*$", cells[0], re.I)
+            if lm:
+                unit, label_unit = lm.group(1), True
+        if not unit:
+            continue
+        first, last = (min(i, ui), max(i, ui)) if ui is not None else (i, i)
+        if any(c.lower() in head for c in cells[: last + 1]):
+            continue
+        label_cells = [c for c in cells[:first] if c and not _NUMBERING.match(c)
+                       and not (")" in c and "(" not in c)]  # 'wet bulb)': the end of the row above, wrapped
+        if label_unit:
+            label_cells = [re.sub(r"\s*\([^)]*\)\s*$", "", c) if k == 0 else c for k, c in enumerate(label_cells)]
+        label = " ".join(label_cells)
+        rest = [c for c in cells[last + 1:] if c]
+        tol, tolu = m.group("tol"), m.group("tolu")
+        if tol is None and rest and (tm := _CELL_TOL_ONLY.fullmatch(rest[0])):  # a tolerance in its own cell
+            tol, tolu, rest = tm.group("tol"), tm.group("tolu"), rest[1:]
+        basis = " ".join(rest)
+        word = _OP_WORD.get((m.group("op") or "").lower().strip()) or _OP_WORD.get(basis.lower().strip()) or ""
+        basis = basis if word == "" and worded_operator(basis) else ""  # 'exact' and the like add nothing
+        value = m.group("lo") + (f"-{m.group('hi')}" if m.group("hi") else "")
+        extra = f"±{tol}{'%' if tolu and tolu.lower().startswith(('%', 'per')) else ' ' + tolu if tolu else ''}" if tol else ""
+        return re.sub(r"\s+", " ", f"{label} {word} {basis} {value} {unit} {extra}").strip()
+    return None
+
+
+def _split_table_rows(body: str) -> tuple[list[tuple[str, str]], str]:
+    """(rows as (original line, clause), the rest of the page text)."""
+    rows, rest = [], []
+    for line in body.splitlines():
+        clause = _table_row(line.strip()) if " | " in line else None
+        if clause:
+            rows.append((line.strip(), clause))
+        else:
+            rest.append(line)
+    return rows, "\n".join(rest)
+
+
 def mentions_in(text: str) -> list[dict]:
     """All mentions in a document's extracted text (with '[Page N]' markers)."""
     d = domain()
     out: list[dict] = []
     for page, body in pages(text).items():
+        rows, body = _split_table_rows(body)
+        for line, clause in rows:  # the quote stays the ORIGINAL row, so it is found on its page
+            for m in _clause_mentions(clause, page, d):
+                m["quote"] = _clean_quote(line)
+                out.append(m)
         for sentence in _sentences(body):
             last_in_sentence: dict | None = None
             for clause in _clauses(sentence):
@@ -165,6 +295,29 @@ def _clause_mentions(clause: str, page: int, d: dict) -> list[dict]:
                           "explicit_op": bool(_operator(clause, "")),
                           "label": sc["label"], "words": words(sc["label"]) | words(_label(clause[: m.start()])),
                           "quote": quote, "page": page, "negated": negated, "start": m.start()})
+
+    # 2b. tolerances and bands are ONE requirement with a range: "415 V +/- 10%", "400-440 V"
+    for rg in find_ranges(clause):
+        if not free(rg["start"], rg["end"]):
+            continue
+        taken.append((rg["start"], rg["end"]))
+        before = clause[: rg["start"]]
+        label = _label(before)
+        labelled = bool(words(label))
+        label = label if labelled else DIMENSION_LABELS.get(rg["dimension"], rg["dimension"])
+        worded = "" if rg["tolerance"] else _operator(before[-40:] + " " + clause[rg["end"]:][:20], "")
+        if worded == ">=":  # 'at least 10-12 weeks': the lower bound is the requirement
+            op, value, extra = ">=", rg["lo"], {}
+        elif worded == "<=":  # 'within 10-12 weeks': the upper bound
+            op, value, extra = "<=", rg["hi"], {}
+        else:
+            op, value = "range", rg["value"]
+            extra = {"lo": rg["lo"], "hi": rg["hi"], "tolerance": rg["tolerance"]}
+        found.append({"kind": "quantity", "dimension": rg["dimension"], "value": value, "unit": rg["unit"],
+                      "base": to_base(value, rg["unit"]), "operator": op, "explicit_op": True, "label": label,
+                      "words": words(label) if labelled else set(), "labelled": labelled, "quote": quote,
+                      "page": page, "negated": negated, "start": rg["start"], **extra})
+        prev_end = rg["end"]
 
     # 3. quantities with units: "4000 A", "USD 420,000", "14 weeks"
     prev_end = 0

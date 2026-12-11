@@ -23,6 +23,8 @@ from app import clock
 from app.agents.types import SpecialistResult, StepContext
 from app.citations import evidence as evidence_ref
 from app.citations import grounded
+from app.agents.specialists.bid_compare import (describe_need, earliest_need, need_candidates,
+                                                need_disagreement)
 from app.extraction.offers import commercial
 from app.models import AgentExecution, DeliveryRecord, PurchaseOrder, SpecialistConflict
 from app.remote import client as remote
@@ -107,13 +109,35 @@ def _slips(ctx: StepContext, vendor_id: str | None) -> list[int]:
             if d.actual_date or d.revised_date]
 
 
+def _need_dates(ctx: StepContext, requirements: list[dict], order: date) -> list[dict]:
+    """Every need date the sources give, each {date, kind, quote, page, ...}: your instruction, the specification
+    (a stated date, or 'N weeks after purchase order' counted from the order date) and a schedule document.
+    The comparison step has already gathered the document ones; they are read from there."""
+    prior = ctx.prior.get("compare_quotations", {})
+    found = [c for c in (prior.get("bid_review") or {}).get("need_dates") or [] if c.get("kind") != "instruction"]
+    if not found:  # an older comparison result: the specification's own requirement rows say the same
+        for r in requirements:
+            if r.get("key") == "commercial:need_date" and r.get("value"):
+                found = [{"date": str(r["value"]), "kind": "specification", "quote": r["quote"], "page": r["page"]}]
+                break
+    relative = next((r for r in requirements if r.get("dimension") == "time" and r.get("operator") == "<="
+                     and r.get("base") is not None), None)  # "Delivery ... no later than 14 weeks after purchase order"
+    given = ctx.params.get("need_by")
+    return (need_candidates(date.fromisoformat(str(given)) if given else None, None, None)
+            + found + need_candidates(None, None, None, relative, order))
+
+
 def _need_by(ctx: StepContext, requirements: list[dict], order: date) -> tuple[date | None, str]:
-    if ctx.params.get("need_by"):
-        return date.fromisoformat(str(ctx.params["need_by"])), "your instruction"
-    for r in requirements:  # "Delivery ... no later than 14 weeks after purchase order"
-        if r.get("dimension") == "time" and r.get("operator") == "<=" and r.get("base") is not None:
-            return order + timedelta(days=round(float(r["base"]))), f"the specification (p.{r['page']}: \"{r['quote']}\")"
-    return None, ""
+    """The date the goods are needed on site, and where it came from. When the sources give different dates the
+    earlier one is used and the answer names both."""
+    cands = _need_dates(ctx, requirements, order)
+    best = earliest_need(cands)
+    if best is None:
+        return None, ""
+    if len({c["date"] for c in cands}) > 1:
+        return date.fromisoformat(best["date"]), ("the earlier of " + " and ".join(
+            f"{c['date']} ({describe_need(c)})" for c in cands))
+    return date.fromisoformat(best["date"]), describe_need(best)
 
 
 def _verdict(est, need: date | None) -> str:
@@ -142,9 +166,13 @@ def check_lead_times(ctx: StepContext) -> SpecialistResult:
     requirements = ctx.prior.get("compare_quotations", {}).get("requirements", [])
     order = clock.today(ctx.db)
     need, need_source = _need_by(ctx, requirements, order)
+    clash = need_disagreement(_need_dates(ctx, requirements, order))
     bids, findings, evidence, conflicts, recs, missing, conflict_ids = [], [], [], [], [], [], []
     needs_human, escalated, agreed = False, 0, 0
     assumptions = [f"The purchase order is placed today ({order.isoformat()})."]
+    if clash:  # sources disagree: both are shown, the earlier is used, and a person is asked to confirm
+        conflicts.append(clash)
+        needs_human = True
     if need:
         assumptions.append(f"Needed on site by {need.isoformat()}, from {need_source}.")
     else:

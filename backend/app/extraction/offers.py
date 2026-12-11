@@ -22,8 +22,11 @@ from app.extraction.units import UNIT_PATTERN, UnitError, dimension, parse_numbe
 
 
 def _offer(m: dict, how: str) -> dict:
-    return {"value": m["value"], "unit": m.get("unit", ""), "quote": m["quote"], "page": m["page"], "how": how,
-            "negated": m.get("negated", False)}
+    out = {"value": m["value"], "unit": m.get("unit", ""), "quote": m["quote"], "page": m["page"], "how": how,
+           "negated": m.get("negated", False)}
+    if m.get("lo") is not None and m.get("hi") is not None:  # the bid itself states a band: '380-440 V'
+        out["lo"], out["hi"] = m["lo"], m["hi"]
+    return out
 
 
 def _overlap(a, b) -> int:

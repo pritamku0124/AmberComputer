@@ -17,7 +17,7 @@ from hypothesis import given
 from hypothesis import strategies as st
 from sqlalchemy import select
 
-from conftest import approve_all, job, pending_approvals, start_job
+from conftest import approve_all, job, pending_approvals, start_job, start_job_answered
 
 from app.citations import EvidenceRef, evidence, grounded, locate, pages
 from app.extraction.compare import check
@@ -287,7 +287,7 @@ def test_t3_06_quotation_pdf_is_read_into_cited_offers(client):
                  "Form 4b, IP55, type-tested to IEC 61439-2, metering class 0.2S.\n\f\n"
                  "Commercial terms. Price USD 405,000. Lead time 13 weeks. Warranty 36 months.",
                  title="Apex offer AX-5521 - LV Switchgear", doc_type="quotation")
-    j = start_job(client, "switchgear")
+    j = start_job_answered(client, "switchgear")
     step = next(s for s in j["steps"] if s["skill"] == "compare_quotations")
     apex = next(c for c in step["result"]["data"]["comparison"] if c["id"] == up["id"])
     assert apex["uploaded_bid"] and apex["reference"] == "AX-5521"

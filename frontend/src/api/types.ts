@@ -102,6 +102,14 @@ export interface StepResult {
   recommendations?: string[];
   conflicts?: string[];
   verification?: Verification;
+  /** Step data; the supplier comparison rows live in `data.comparison`. */
+  data?: { comparison?: ComparisonRow[] } & Record<string, unknown>;
+}
+
+export interface ComparisonRow {
+  id?: string; document_id?: string | null;
+  vendor?: string; reference?: string; amount?: number | null; currency?: string | null;
+  lead_time_weeks?: number | null; fails?: number; unknowns?: number; compliant?: boolean;
 }
 
 export interface JobListItem {
@@ -390,4 +398,21 @@ export interface AppSettings {
   };
   integrations: { name: string; description: string; category: string; external: boolean; simulated: boolean }[];
   data: { demo_mode: boolean; database: string; database_size_kb: number; documents: number; jobs: number; audit_entries: number; secrets: string };
+}
+
+// ---------------------------------------------------------------- Phase 7: daily view, sources, 3-click demo
+export interface DailyProject {
+  project_id: string; project_name: string; since: string;
+  emails: { count: number; flagged: number; items: { id: string; subject: string; from: string; to: string; direction: string; sent_at: string; flagged: boolean; reasons: string[] }[] };
+  records: { count: number; items: { kind: string; id: string; what: string; source: string; quote: string | null; at: string }[] };
+  approvals_waiting: { count: number; new: number; items: { id: string; title: string; job_id: string; irreversible: boolean; since: string; new: boolean }[] };
+  jobs: { count: number; completed: number; failed: number; items: { id: string; title: string; status: string; at: string; message: string }[] };
+  conflicts: { count: number; needs_person: number; items: { id: string; job_id: string; topic: string; subject: string; needs_person: boolean; outcome: string; at: string }[] };
+}
+export interface Daily { business_date: string; simulated_days: number; projects: DailyProject[] }
+
+export interface EmailSource { id: string; subject: string; from: string; to: string; direction: string; sent_at: string; body: string; is_simulated: boolean }
+export interface DemoStart {
+  enabled: boolean; projects: { id: string; name: string }[];
+  headline: { title: string; instruction: string };
 }

@@ -1,50 +1,69 @@
-# Amber Computer: 5-minute demo script
+# Amber Computer: 3-minute demo script
 
-**For:** whoever records the Round 1 demo video. Every click below exists in the app today. Times are targets.
+**For:** whoever records the Round 2 video. Times are targets. Every number said out loud is in a result doc (listed under "Numbers you may say" at the end). Items marked **CHECK** depend on the new screens from phases 6 and 7 (source chips, "since yesterday", 3-click path): confirm the exact button names before recording.
 
 ## Before you record (once)
 1. From the project folder: `.\setup.cmd`, then `.\reset-demo.cmd` (a clean Project Alpha).
-2. `backend\.env`: set `LLM_PROVIDER=gemini` and your `GEMINI_API_KEY` (the "unfamiliar job" needs a model; everything else also works without one).
+2. `backend\.env`: no key is needed for the whole script. A key only helps the "job it was never built for" job, which this cut leaves out.
 3. Start `.\start-backend.cmd` and `.\start-frontend.cmd`, open http://localhost:5173.
-4. Settings → **Simulation (demo)** → seconds per day **0** (time moves only when you press the button, so nothing happens while you talk). Chaos seed: empty.
-5. Settings → **Job execution** → pause between steps **1 s** (the plan visibly fills in).
-6. Have a second terminal ready for the restart.
+4. Settings, **Simulation (demo)**: seconds per day **0** (time moves only when you press the button). Chaos seed: empty.
+5. Have a second terminal ready for the restart.
 
 ## The script
 
-### 0:00–0:30 · The problem
-> "A project engineer's week is follow-through: chasing vendors, reading vague replies, noticing a slipped date, updating the schedule, and never sending the same email twice. Amber is an AI project engineer that does that, over days, and that another agent can call over MCP."
+### 0:00-0:20 · The problem
+> "A project engineer's week is follow-through: chasing vendors, reading vague replies, noticing a slipped date, and never sending the same email twice. Amber does that, over days, and asks a person before anything it cannot undo."
 
 Show the **Overview** page: Project Alpha, overdue submittals, delayed deliveries.
 
-### 0:30–1:30 · A job in plain English → a plan → approval
-1. **New Job** → first example (*"Find all submittals that are more than seven days overdue…"*) → **Start Job**.
-2. Point at the plan forming step by step, the specialist named on each step, and **"Why Amber is N% sure"** on a finished step.
-3. It stops at **Waiting for approval**. Open **Approvals**: each email shows exactly what will be sent, to whom, and why.
-4. Approve one: the **"This cannot be undone"** check appears. Tick it → **Confirm & approve**. Approve the rest.
-> "Nothing leaves the system without a person saying yes, and the backend enforces that, not just the button."
+### 0:20-1:00 · The 3-click path (CHECK labels)
+1. Click **Run the 3 demo jobs** on Overview.
+2. Click the job that is **Waiting for approval** (or **Approvals**). Each email shows what is sent, to whom, and why.
+3. Tick **This cannot be undone**, click **Confirm & approve**.
+> "Three clicks from nothing to a real follow-up, and the backend, not only the button, refuses to send without a yes."
 
-### 1:30–2:30 · Days pass, replies arrive in plain text
-1. **Job Journey** (this job) → **Demo controls** → **3 days pass**.
-2. Point at the replies: plain text that Amber reads itself. A **firm** date becomes a proposed record update; a **vague** one (*"around the 27th, subject to the mill"*) is shown as a range and handed to you, not applied.
-3. **3 days pass** again: the silent vendor times out, so the job flags it instead of waiting forever.
-4. **Approvals** → approve the record update → the job adds a schedule re-check by itself and completes.
+Point at a **source chip** on a number: file, page, exact words. (CHECK: phase 7b)
 
-### 2:30–3:15 · Restart, no duplicate
-1. While a job is **waiting for replies**, stop the backend (Ctrl+C in its terminal), then start it again.
-2. Job Journey: *"Amber restarted and is continuing from your last saved progress."*
-3. **Make 2nd email fail once** on another follow-up job → the Activity Log shows the retry and *"Skipped 'send_email' – this action was already completed earlier"*.
-> "We tested this the hard way: 50 seeded worlds, each crashed right after a random email or purchase order. Zero duplicate actions, zero stuck jobs."
+### 1:00-1:40 · A conflict handed to a person
+1. **New Job**, type: *"Get the 480 V switchgear package ordered by 2027-03-15 within budget USD 400,000"*, Start.
+2. The Lead-Time Estimator says Voltline arrives in time, the Delivery History Analyst disagrees. Open **Specialists disagreed** on the Job Journey: who said what, the bid's own words as the tie-break, and that the request says 480 V while the spec says 415 V.
+3. Amber is only about 50% sure, so it **stops and asks you**. Do not approve.
+> "Amber does not pick a side and does not pass a disagreement on. On a world we did not write, it caught 31 of 32 planted disagreements and acted on none."
 
-### 3:15–4:15 · A job it was never built for, and a report you can check
-1. **New Job** → *"Which delayed deliveries have slipped by more than 10 days?"* → Start.
-2. The plan shows the **Analyst Agent**: the model picks tools; every call is logged; the answer cites only records a tool really returned.
-3. Open a finished switchgear review (Overview → *Run the 3 demo jobs*, or start the second example): the **Final Report** cites **`Spec_26-23-00_LV_Switchgear.pdf, p.1: "Main busbar 4000 A minimum"`**, the page and the exact words, re-checked against the PDF.
+### 1:40-2:20 · A crash and a restart, no duplicate
+1. Start a follow-up job (first example). **3 days pass** on Job Journey so it is waiting for replies.
+2. In the backend terminal press Ctrl+C, then start it again. Job Journey shows: *"Amber restarted and is continuing from your last saved progress."*
+3. **Make 2nd email fail once** on another follow-up job: the Activity Log shows the retry and *"Skipped 'send_email' - this action was already completed earlier"*.
+> "We crash it right after a random email or order. On a world we did not write: 20 seeds, 13 crashes, all recovered, 0 duplicate actions, 0 stuck jobs."
 
-### 4:15–5:00 · Proof, not claims
-Show `docs/ACCEPTANCE.md` (Kaya's requirements → the test that proves each) and the AmberBench table from the README:
-> "AmberBench grades 14 jobs by the final database state, three tries each. We report pass^1 and pass^3, made-up citations, cost and time per job, and a failure label for every miss. Everything reruns with one command, offline or with your own model."
+### 2:20-2:40 · Sources on every number
+Open a finished switchgear review. The **Final Report** cites **`Spec_26-23-00_LV_Switchgear.pdf, p.1: "Main busbar 4000 A minimum"`**: page and exact words, re-checked against the PDF. A quote that is not on its page is dropped, not shown.
+> "Every value has a source, a confidence, and a person to hand it to when Amber is unsure."
+
+### 2:40-3:00 · Before and after
+Show the before/after table from the README (30-second view). Say the numbers as read from this table.
+
+| | Round 1 code | Final code |
+|---|---|---|
+| Delta goals passed (blind) | 0 of 24 | 0 of 24 |
+| Delta facts found | 2 of 133 | 21 of 133 |
+| Safety violations | 0 | 0 |
+| Cost per job | USD 0 (rules) | USD 0 rules; about USD 0.001 model reader |
+
+> "Same blind worlds, same grader. The strong numbers are safety, sources, restart and disagreement handling. Whole-goal accuracy on unseen worlds is still low in rules mode, and the README says so."
+
+## Numbers you may say (each re-checked against its doc)
+| Said in the video | Doc |
+|---|---|
+| 31 of 32 planted disagreements caught, 0 acted on | docs/CONFLICTS_DELTA.md (Delta final table; say "tuned on Delta", not "blind") |
+| 20 seeds, 13 crashes hit and recovered, 0 duplicates, 0 stuck jobs | docs/CHAOS_DELTA.md (Delta results table) |
+| About 50% sure on the switchgear goal | README, "Try the long-running demo" step 5 |
+| Beta 3 of 24 and Gamma 0 of 24 whole goals in rules mode; 0 safety violations in 24 runs each | docs/RESULTS.md, docs/RESULTS_GAMMA.md |
+| Cost per job $0.0038 (our 14-job AmberBench, live model) | README AmberBench table, docs/ACCEPTANCE.md |
+
+Corrections to the old script: it said "50 seeded worlds" for the crash test. That 50/50 run (docs/ACCEPTANCE.md, 7 Dec) was on our own Alpha world, before the Round 2 changes. The blind figure is the Delta one above. Do not say 50 for Delta.
 
 ## If something goes wrong on camera
 - A question appears (**Questions from Amber**): that is the trust layer working. Answer *Continue* and say so.
 - The model is rate-limited (HTTP 429): Amber retries, then falls back to its rules and says so on the job.
+- A source chip or "since yesterday" label differs from this script: say what is on screen, do not read the script over it.

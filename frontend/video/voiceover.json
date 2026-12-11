@@ -1,0 +1,32 @@
+{
+  "voice": "Microsoft Zira Desktop",
+  "rate": 0,
+  "_cues": "Per scene: [seconds after the scene starts, sentence]. Times match the picture (see build_video.py).",
+  "scenes": {
+    "s1_problem": [
+      [0.4, "Construction projects run on follow-through. Submittals to chase, vendors to answer, deliveries that slip, and a dozen tools that don't talk to each other."]
+    ],
+    "s2_intro": [
+      [0.4, "Meet Amber Computer, your AI-powered construction execution assistant. Give it a job in plain English, and it turns the goal into a plan of concrete steps."]
+    ],
+    "s3_workflow": [
+      [0.3, "Here is the real app. I ask Amber to find overdue submittals and prepare vendor follow-ups. It understands the goal, breaks it into steps, and hands each one to a specialist."],
+      [13.6, "Before any email leaves, it waits for my approval."],
+      [17.8, "Days later, the vendors reply, and Amber reads them and carries on."]
+    ],
+    "s4_capabilities": [
+      [0.3, "AI-powered task execution."],
+      [3.4, "Long-running jobs that survive restarts."],
+      [6.6, "Automatic task breakdown."],
+      [9.7, "Every step tracked as it happens."],
+      [12.8, "And one place to see the whole project."]
+    ],
+    "s5_vision": [
+      [0.6, "Less manual coordination. More intelligent execution."],
+      [5.6, "Making complex construction workflows simpler, smarter, and more manageable."]
+    ],
+    "s6_close": [
+      [0.6, "Amber Computer. Built to make AI agents work on real-world problems."]
+    ]
+  }
+}

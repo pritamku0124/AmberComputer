@@ -23,8 +23,10 @@ from app import clock
 from app.agents.adaptation import adapt_plan
 from app.agents.confidence import assess
 from app.agents.conductor import CONDUCTOR_SKILLS
+from app.agents import crosscheck
 from app.agents.contracts import CONTRACTS
 from app.agents.planner import plan_instruction, plan_with_llm
+from app.services.packages import plan_context
 from app.ai import ProviderError, get_provider
 from app.agents.reporter import build_final_report
 from app.agents.skills import SKILLS
@@ -113,16 +115,17 @@ def plan_job(db: Session, job: Job) -> None:
                    db.scalars(select(ProjectDocument).where(ProjectDocument.id.in_(job.attachment_ids or [])))]
     overdue_default = int(get_section(db, "projects")["default_overdue_days"] or 0)
     provider, note = get_provider(db)
+    records = plan_context(db, pid, job.instruction)  # package names, document titles, a document the goal names
     draft = None
     if not provider.is_deterministic and get_section(db, "ai")["use_for_planning"]:
         try:
             draft = plan_with_llm(provider, job.instruction, job.project.name, job.deadline,
-                                  attachments=attachments, default_overdue_days=overdue_default)
+                                  attachments=attachments, default_overdue_days=overdue_default, records=records)
         except ProviderError as e:
             note = f"The AI planner ({provider.label}) was unavailable ({e}). Amber used its rule-based planner instead."
     if draft is None:
         draft = plan_instruction(job.instruction, job.project.name, job.deadline,
-                                 attachments=attachments, default_overdue_days=overdue_default)
+                                 attachments=attachments, default_overdue_days=overdue_default, records=records)
     if note:
         add_event(db, job.id, "ai_fallback", note)
         log_activity(db, job_id=job.id, action="Planned without the AI model", category="system", status="info",
@@ -202,6 +205,8 @@ def execute_step(db: Session, job: Job, step: JobStep) -> str:
                 result = CONDUCTOR_SKILLS[step.skill](ctx)
             else:
                 result = SPECIALISTS[step.specialist].handle(step.skill, ctx)
+            if result.status != "failed":  # every other source that states a value this step relies on is read too
+                crosscheck.apply(ctx, step.skill, result)
             contract.check_output(result)
             verification = verify(ctx, step.skill, result)
             # CONFIDENCE: computed from facts about the result, with a reason for every point lost

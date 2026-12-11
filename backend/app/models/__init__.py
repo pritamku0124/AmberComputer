@@ -11,12 +11,14 @@ from app.models.project import (
     DeliveryRecord, EmailMessage, Project, ProjectDocument, PurchaseOrder,
     Quotation, ScheduleActivity, Submittal, Vendor, VendorDeliveryHistory,
 )
+from app.models.mail_import import MailImportKey
+from app.models.record_source import RecordSource
 from app.models.user import AppSetting, User
 
 __all__ = [
     "AppSetting", "ApproverAbsence", "ClarificationRequest", "VendorDeliveryHistory",
     "ActivityLog", "AgentExecution", "AgentTurn", "ApprovalRequest", "DeliveryRecord", "EmailMessage",
-    "ExternalResponse", "Job", "JobEvent", "JobPlan", "JobStep", "Notification", "Project",
-    "ProjectDocument", "PurchaseOrder", "Quotation", "SavedJobState", "ScheduleActivity", "SimulationClock", "SpecialistConflict",
+    "ExternalResponse", "Job", "MailImportKey", "JobEvent", "JobPlan", "JobStep", "Notification", "Project",
+    "ProjectDocument", "PurchaseOrder", "Quotation", "RecordSource", "SavedJobState", "ScheduleActivity", "SimulationClock", "SpecialistConflict",
     "Submittal", "ToolExecution", "User", "Vendor",
 ]

@@ -26,7 +26,11 @@ class ApprovalRequest(Base):
     # pending|approved|rejected|executed|failed
     status: Mapped[str] = mapped_column(default="pending")
     idempotency_key: Mapped[str] = mapped_column(unique=True)
-    decided_by: Mapped[str | None]
+    decided_by: Mapped[str | None]  # the named approver the SERVER recorded (never the client's own claim)
+    decided_via: Mapped[str | None]  # "web" | "mcp": which door the decision came through
+    # sha256 of the exact action payload (recipients, subject, body, amounts) taken when approval was requested.
+    # Re-computed before the action runs: a different digest voids the approval. Nullable so older databases load.
+    payload_digest: Mapped[str | None]
     decided_at: Mapped[datetime | None]
     decision_note: Mapped[str | None] = mapped_column(Text)
     executed_at: Mapped[datetime | None]
